@@ -138,7 +138,7 @@ class ForecastService:
                     When(
                         type_transaction=Transaction.TYPE_INCOME,
                         create_at__date__gte=self.start_of_month,
-                        create_at__date__lt=self.today,
+                        create_at__date__lte=self.today,
                         then="amount",
                     ),
                     default=0,
