@@ -139,7 +139,7 @@
               <i class="fas fa-thermometer-half"></i><span>Б</span>
             </div>
             <div v-else-if="day.isCurrentMonth && day.hasShift && day.earned && day.earned > 0" class="day-earned">
-              {{ formatNumberShort(day.earned) }} ₽
+              {{ formatNumberShort(day.earned) }}
             </div>
             <div v-else-if="day.isCurrentMonth && !day.hasShift && !day.isVacation && !day.isSick" class="day-empty">
               <i class="fas fa-plus-circle"></i>
@@ -2180,7 +2180,13 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
   .panel-actions-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 599px) { .modern-stat-inner { padding: 0.85rem 1rem; } }
-@media (max-width: 480px) { .selection-day { font-size: 0.8rem; } }
+@media (max-width: 480px) {
+  .selection-day { font-size: 0.8rem; }
+  .day-earned { font-size: 0.5rem; margin-top: 0; }
+  .day-number { font-size: 0.8rem; margin: 0; }
+  .calendar-day { min-height: 40px; height: 3.5rem; }
+  .weekday { padding: 0.3rem; }
+}
 @media (max-width: 360px) {
   .modern-icon { display: none; }
   .month-indicator { gap: 4px; }
