@@ -247,55 +247,57 @@
         </div>
 
         <form @submit.prevent="saveBudget">
-          <div class="form-group">
-            <label class="form-label required">Бюджет на</label>
-            <select
-              v-model="formData.category"
-              class="form-control"
-              :disabled="!!editingBudget"
-            >
-              <option :value="null">🌐 Общий бюджет (все расходы)</option>
-              <option
-                v-for="cat in availableCategories"
-                :key="cat.id"
-                :value="cat.id"
+          <div class="modal-body">
+            <div class="form-group">
+              <label class="form-label required">Бюджет на</label>
+              <select
+                v-model="formData.category"
+                class="form-control"
+                :disabled="!!editingBudget"
               >
-                {{ '—'.repeat(cat.level) }} {{ cat.name }}
-              </option>
-            </select>
-            <small class="form-hint" v-if="!editingBudget">
-              {{
-                formData.category === null
-                  ? 'Общий бюджет — лимит на все расходы за период'
-                  : 'Бюджеты можно ставить только на категории расходов'
-              }}
-            </small>
-          </div>
+                <option :value="null">🌐 Общий бюджет (все расходы)</option>
+                <option
+                  v-for="cat in availableCategories"
+                  :key="cat.id"
+                  :value="cat.id"
+                >
+                  {{ '—'.repeat(cat.level) }} {{ cat.name }}
+                </option>
+              </select>
+              <small class="form-hint" v-if="!editingBudget">
+                {{
+                  formData.category === null
+                    ? 'Общий бюджет — лимит на все расходы за период'
+                    : 'Бюджеты можно ставить только на категории расходов'
+                }}
+              </small>
+            </div>
 
-          <div class="form-group">
-            <label class="form-label required">Лимит (₽)</label>
-            <input
-              type="number"
-              v-model="formData.amount"
-              class="form-control"
-              step="0.01"
-              min="1"
-              required
-              placeholder="Например: 30000"
-            />
-          </div>
+            <div class="form-group">
+              <label class="form-label required">Лимит (₽)</label>
+              <input
+                type="number"
+                v-model="formData.amount"
+                class="form-control"
+                step="0.01"
+                min="1"
+                required
+                placeholder="Например: 30000"
+              />
+            </div>
 
-          <div class="form-group">
-            <label class="form-label required">Период</label>
-            <select
-              v-model="formData.period_type"
-              class="form-control"
-              required
-              :disabled="!!editingBudget"
-            >
-              <option value="monthly">Ежемесячно</option>
-              <option value="weekly">Еженедельно</option>
-            </select>
+            <div class="form-group">
+              <label class="form-label required">Период</label>
+              <select
+                v-model="formData.period_type"
+                class="form-control"
+                required
+                :disabled="!!editingBudget"
+              >
+                <option value="monthly">Ежемесячно</option>
+                <option value="weekly">Еженедельно</option>
+              </select>
+            </div>
           </div>
 
           <div class="modal-footer">
@@ -336,10 +338,12 @@
             &times;
           </button>
         </div>
-        <p>
-          Вы уверены, что хотите удалить
-          <strong>{{ budgetToDelete?.category?.name || 'бюджет' }}</strong>?
-        </p>
+        <div class="modal-body">
+          <p>
+            Вы уверены, что хотите удалить
+            <strong>{{ budgetToDelete?.category?.name || 'бюджет' }}</strong>?
+          </p>
+        </div>
         <div class="modal-footer">
           <button
             class="btn btn-secondary"

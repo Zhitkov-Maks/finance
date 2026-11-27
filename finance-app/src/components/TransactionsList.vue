@@ -237,42 +237,44 @@
           <button class="modal-close" @click="closeModal">&times;</button>
         </div>
         <form @submit.prevent="saveTransaction">
-          <div class="form-group">
-            <label class="form-label required">Тип</label>
-            <select v-model="formData.type" class="form-control" required @change="onTypeChange">
-              <option value="income">💰 Доход</option>
-              <option value="expense">💸 Расход</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="form-label required">Сумма</label>
-            <input type="number" v-model="formData.amount" class="form-control" step="0.01" required placeholder="0.00">
-          </div>
-          <div class="form-group">
-            <label class="form-label">Категория</label>
-            <select v-model="formData.category" class="form-control">
-              <option value="">Без категории</option>
-              <option v-for="cat in availableCategories" :key="cat.id" :value="cat.id">
-                {{ '—'.repeat(cat.level) }} {{ cat.name }}
-              </option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="form-label required">Счет</label>
-            <select v-model="formData.account" class="form-control" required>
-              <option value="">Выберите счет</option>
-              <option v-for="acc in activeAccounts" :key="acc.id" :value="acc.id">
-                {{ acc.name }} ({{ formatCurrency(acc.balance) }})
-              </option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="form-label required">Дата и время</label>
-            <input type="datetime-local" v-model="formData.create_at" class="form-control" required>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Комментарий</label>
-            <textarea v-model="formData.comment" class="form-control" rows="3" placeholder="Необязательно"></textarea>
+          <div class="modal-body">
+            <div class="form-group">
+              <label class="form-label required">Тип</label>
+              <select v-model="formData.type" class="form-control" required @change="onTypeChange">
+                <option value="income">💰 Доход</option>
+                <option value="expense">💸 Расход</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label required">Сумма</label>
+              <input type="number" v-model="formData.amount" class="form-control" step="0.01" required placeholder="0.00">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Категория</label>
+              <select v-model="formData.category" class="form-control">
+                <option value="">Без категории</option>
+                <option v-for="cat in availableCategories" :key="cat.id" :value="cat.id">
+                  {{ '—'.repeat(cat.level) }} {{ cat.name }}
+                </option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label required">Счет</label>
+              <select v-model="formData.account" class="form-control" required>
+                <option value="">Выберите счет</option>
+                <option v-for="acc in activeAccounts" :key="acc.id" :value="acc.id">
+                  {{ acc.name }} ({{ formatCurrency(acc.balance) }})
+                </option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label required">Дата и время</label>
+              <input type="datetime-local" v-model="formData.create_at" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Комментарий</label>
+              <textarea v-model="formData.comment" class="form-control" rows="3" placeholder="Необязательно"></textarea>
+            </div>
           </div>
           <div class="modal-footer">
             <button type="button" @click="closeModal" class="btn btn-secondary">Отмена</button>
@@ -289,8 +291,10 @@
           <h3>Подтверждение удаления</h3>
           <button class="modal-close" @click="showDeleteModal = false">&times;</button>
         </div>
-        <p>Вы уверены, что хотите удалить транзакцию?</p>
-        <p class="text-muted">Сумма: {{ formatSignedAmount(transactionToDelete) }}</p>
+        <div class="modal-body">
+          <p>Вы уверены, что хотите удалить транзакцию?</p>
+          <p class="text-muted">Сумма: {{ formatSignedAmount(transactionToDelete) }}</p>
+        </div>
         <div class="modal-footer">
           <button @click="showDeleteModal = false" class="btn btn-secondary">Отмена</button>
           <button @click="deleteTransaction" class="btn btn-danger">Да, удалить</button>
@@ -307,11 +311,13 @@
         </div>
 
         <div class="warning-body">
-          <p class="warning-text">
-            Вы собираетесь потратить <strong>{{ formatCurrency(warningData.amount) }}</strong>,
-            но безопасный остаток на сегодня составляет всего
-            <strong class="text-success">{{ formatCurrency(warningData.limit) }}</strong>.
-          </p>
+          <div class="modal-body">
+            <p class="warning-text">
+              Вы собираетесь потратить <strong>{{ formatCurrency(warningData.amount) }}</strong>,
+              но безопасный остаток на сегодня составляет всего
+              <strong class="text-success">{{ formatCurrency(warningData.limit) }}</strong>.
+            </p>
+          </div>
           <div class="warning-alert">
             <i class="fas fa-info-circle"></i>
             <span>Эта трата может привести к нехватке денег до конца месяца на обязательные платежи (кредиты, подписки и т.д.).</span>
@@ -747,7 +753,6 @@ export default {
 .table-responsive { overflow-x: auto; }
 .text-center { text-align: center; color: var(--dark-color); }
 .text-muted { color: var(--gray-color); font-size: 0.875rem; }
-.modal-footer { display: flex; justify-content: center; gap: 1rem; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--light-color); }
 .required:after { content: " *"; color: var(--danger-color); }
 .mobile-transactions { display: none; }
 .day-group { margin-bottom: 1.25rem; }
@@ -831,7 +836,6 @@ export default {
   .transaction-date-compact { min-width: 60px; font-size: 0.7rem; }
   .transaction-amount-compact { font-size: 0.9rem; }
   .badge { font-size: 0.7rem; padding: 0.2rem 0.6rem; }
-  .modal-content { width: 95%; margin: 1rem; max-height: 85vh; }
   .modal-header h3 { font-size: 1.1rem; }
   .form-group { margin-bottom: 0.75rem; }
   .form-control { font-size: 16px; }

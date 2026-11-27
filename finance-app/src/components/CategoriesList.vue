@@ -75,37 +75,38 @@
         </div>
 
         <form @submit.prevent="saveCategory">
-          <!-- Отображение ошибки API -->
-          <div v-if="apiError" class="alert alert-danger">
-            <i class="fas fa-exclamation-triangle"></i>
-            {{ apiError }}
-          </div>
+          <div class="modal-body">
+            <!-- Отображение ошибки API -->
+            <div v-if="apiError" class="alert alert-danger">
+              <i class="fas fa-exclamation-triangle"></i>
+              {{ apiError }}
+            </div>
 
-          <div class="form-group">
-            <label class="form-label required">Название категории</label>
-            <input
-              type="text"
-              v-model="formData.name"
-              class="form-control"
-              :class="{ 'is-invalid': fieldErrors.name }"
-              required
-              placeholder="Например: Еда, Транспорт, Зарплата"
-            >
-            <div v-if="fieldErrors.name" class="invalid-feedback">
-              {{ fieldErrors.name }}
+            <div class="form-group">
+              <label class="form-label required">Название категории</label>
+              <input
+                type="text"
+                v-model="formData.name"
+                class="form-control"
+                :class="{ 'is-invalid': fieldErrors.name }"
+                required
+                placeholder="Например: Еда, Транспорт, Зарплата"
+              >
+              <div v-if="fieldErrors.name" class="invalid-feedback">
+                {{ fieldErrors.name }}
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Родительская категория</label>
+              <select v-model="formData.parent" class="form-control">
+                <option value="">— Корневая категория —</option>
+                <option v-for="cat in availableParents" :key="cat.id" :value="cat.id">
+                  {{ cat.name }}
+                </option>
+              </select>
             </div>
           </div>
-
-          <div class="form-group">
-            <label class="form-label">Родительская категория</label>
-            <select v-model="formData.parent" class="form-control">
-              <option value="">— Корневая категория —</option>
-              <option v-for="cat in availableParents" :key="cat.id" :value="cat.id">
-                {{ cat.name }}
-              </option>
-            </select>
-          </div>
-
           <div class="modal-footer">
             <button type="button" @click="closeModal" class="btn btn-secondary">Отмена</button>
             <button type="submit" class="btn btn-primary" :disabled="saving">
@@ -130,8 +131,9 @@
           Внимание! У этой категории есть дочерние категории, они также будут удалены!
         </div>
 
-        <p>Вы уверены, что хотите удалить категорию <strong>"{{ categoryToDelete?.name }}"</strong>?</p>
-
+        <div class="modal-body">
+          <p>Вы уверены, что хотите удалить категорию <strong>"{{ categoryToDelete?.name }}"</strong>?</p>
+        </div>
         <div class="modal-footer">
           <button @click="showDeleteModal = false" class="btn btn-secondary">Отмена</button>
           <button @click="deleteCategory" class="btn btn-danger">Да, удалить</button>

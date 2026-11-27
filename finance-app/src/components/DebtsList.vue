@@ -387,37 +387,39 @@
           <button class="modal-close" @click="closeCreateModal">&times;</button>
         </div>
         <form @submit.prevent="createDebt">
-          <div class="form-group">
-            <label class="form-label required">Тип долга</label>
-            <select v-model="formData.type" class="form-control" required>
-              <option value="lend">Мне должны (я одолжил кому-то)</option>
-              <option value="borrow">Я должен (взял в долг у кого-то)</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="form-label required">Счет</label>
-            <select v-model="formData.account_id" class="form-control" required>
-              <option value="">Выберите счет</option>
-              <option v-for="account in activeAccounts" :key="account.id" :value="account.id">
-                {{ account.name }} ({{ formatCurrency(account.balance) }})
-              </option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="form-label required">Сумма</label>
-            <input type="number" v-model="formData.amount" class="form-control" step="0.01" required placeholder="Введите сумму">
-          </div>
-          <div class="form-group">
-            <label class="form-label required">Контрагент</label>
-            <input type="text" v-model="formData.description" class="form-control" required placeholder="Кому/от кого? Например: Иван Петров">
-          </div>
-          <div class="form-group">
-            <label class="form-label required">Дата</label>
-            <input type="date" v-model="formData.date" class="form-control" required>
-          </div>
-          <div class="alert alert-info">
-            <i class="fas fa-info-circle"></i>
-            {{ getTypeDescription(formData.type) }}
+          <div class="modal-body">
+            <div class="form-group">
+              <label class="form-label required">Тип долга</label>
+              <select v-model="formData.type" class="form-control" required>
+                <option value="lend">Мне должны (я одолжил кому-то)</option>
+                <option value="borrow">Я должен (взял в долг у кого-то)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label required">Счет</label>
+              <select v-model="formData.account_id" class="form-control" required>
+                <option value="">Выберите счет</option>
+                <option v-for="account in activeAccounts" :key="account.id" :value="account.id">
+                  {{ account.name }} ({{ formatCurrency(account.balance) }})
+                </option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label required">Сумма</label>
+              <input type="number" v-model="formData.amount" class="form-control" step="0.01" required placeholder="Введите сумму">
+            </div>
+            <div class="form-group">
+              <label class="form-label required">Контрагент</label>
+              <input type="text" v-model="formData.description" class="form-control" required placeholder="Кому/от кого? Например: Иван Петров">
+            </div>
+            <div class="form-group">
+              <label class="form-label required">Дата</label>
+              <input type="date" v-model="formData.date" class="form-control" required>
+            </div>
+            <div class="alert alert-info">
+              <i class="fas fa-info-circle"></i>
+              {{ getTypeDescription(formData.type) }}
+            </div>
           </div>
           <div class="modal-footer">
             <button type="button" @click="closeCreateModal" class="btn btn-secondary">Отмена</button>
@@ -457,10 +459,12 @@
           Сумма долга: {{ formatCurrency(getDebtAmount(currentDebt)) }}
         </div>
         <form @submit.prevent="repayDebt">
-          <div class="form-group">
-            <label class="form-label required">Сумма погашения</label>
-            <input type="number" v-model="repayAmount" class="form-control" step="0.01" :max="getDebtAmount(currentDebt)" required>
-            <small class="form-text">Максимальная сумма: {{ formatCurrency(getDebtAmount(currentDebt)) }}</small>
+          <div class="modal-body">
+            <div class="form-group">
+              <label class="form-label required">Сумма погашения</label>
+              <input type="number" v-model="repayAmount" class="form-control" step="0.01" :max="getDebtAmount(currentDebt)" required>
+              <small class="form-text">Максимальная сумма: {{ formatCurrency(getDebtAmount(currentDebt)) }}</small>
+            </div>
           </div>
           <div class="modal-footer">
             <button type="button" @click="closeRepayModal" class="btn btn-secondary">Отмена</button>

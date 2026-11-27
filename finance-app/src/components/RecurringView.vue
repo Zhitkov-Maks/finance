@@ -210,116 +210,117 @@
         </div>
 
         <form @submit.prevent="saveRecurring">
-          <div class="form-group">
-            <label class="form-label required">Название</label>
-            <input type="text" v-model="formData.title" class="form-control" required placeholder="Например: Netflix, Аренда">
-          </div>
+          <div class="modal-body">
+            <div class="form-group">
+              <label class="form-label required">Название</label>
+              <input type="text" v-model="formData.title" class="form-control" required placeholder="Например: Netflix, Аренда">
+            </div>
 
-          <div class="form-group">
-            <label class="form-label required">Тип</label>
-            <select v-model="formData.type_transaction" class="form-control" required @change="onTypeChange">
-              <option value="expense">Расход</option>
-              <option value="income">Доход</option>
-            </select>
-          </div>
+            <div class="form-group">
+              <label class="form-label required">Тип</label>
+              <select v-model="formData.type_transaction" class="form-control" required @change="onTypeChange">
+                <option value="expense">Расход</option>
+                <option value="income">Доход</option>
+              </select>
+            </div>
 
-          <div class="form-group">
-            <label class="form-label required">Сумма</label>
-            <input type="number" v-model="formData.amount" class="form-control" step="0.01" required placeholder="0.00">
-          </div>
+            <div class="form-group">
+              <label class="form-label required">Сумма</label>
+              <input type="number" v-model="formData.amount" class="form-control" step="0.01" required placeholder="0.00">
+            </div>
 
-          <div class="form-group">
-            <label class="form-label required">Счёт</label>
-            <select v-model="formData.account" class="form-control" required>
-              <option value="">Выберите счёт</option>
-              <option v-for="acc in activeAccounts" :key="acc.id" :value="acc.id">
-                {{ acc.name }} ({{ formatCurrency(acc.balance) }})
-              </option>
-            </select>
-          </div>
+            <div class="form-group">
+              <label class="form-label required">Счёт</label>
+              <select v-model="formData.account" class="form-control" required>
+                <option value="">Выберите счёт</option>
+                <option v-for="acc in activeAccounts" :key="acc.id" :value="acc.id">
+                  {{ acc.name }} ({{ formatCurrency(acc.balance) }})
+                </option>
+              </select>
+            </div>
 
-          <div class="form-group">
-            <label class="form-label required">Категория</label>
-            <select v-model="formData.category" class="form-control" required>
-              <option value="">Выберите категорию</option>
-              <option v-for="cat in availableCategories" :key="cat.id" :value="cat.id">
-                {{ '—'.repeat(cat.level) }} {{ cat.name }}
-              </option>
-            </select>
-          </div>
+            <div class="form-group">
+              <label class="form-label required">Категория</label>
+              <select v-model="formData.category" class="form-control" required>
+                <option value="">Выберите категорию</option>
+                <option v-for="cat in availableCategories" :key="cat.id" :value="cat.id">
+                  {{ '—'.repeat(cat.level) }} {{ cat.name }}
+                </option>
+              </select>
+            </div>
 
-          <div class="form-group">
-            <label class="form-label required">Периодичность</label>
-            <select v-model="formData.schedule_type" class="form-control" required @change="onScheduleChange">
-              <option value="daily">Ежедневно</option>
-              <option value="weekly">Еженедельно</option>
-              <option value="monthly">Ежемесячно</option>
-            </select>
-          </div>
+            <div class="form-group">
+              <label class="form-label required">Периодичность</label>
+              <select v-model="formData.schedule_type" class="form-control" required @change="onScheduleChange">
+                <option value="daily">Ежедневно</option>
+                <option value="weekly">Еженедельно</option>
+                <option value="monthly">Ежемесячно</option>
+              </select>
+            </div>
 
-          <!-- Для ежемесячных — день месяца -->
-          <div class="form-group" v-if="formData.schedule_type === 'monthly'">
-            <label class="form-label">День месяца</label>
-            <input type="number" v-model="formData.day_of_month" class="form-control" min="1" max="31" placeholder="1-31 (опционально)">
-            <small class="form-hint">Если оставить пустым, будет использована дата из «Следующий запуск»</small>
-          </div>
+            <!-- Для ежемесячных — день месяца -->
+            <div class="form-group" v-if="formData.schedule_type === 'monthly'">
+              <label class="form-label">День месяца</label>
+              <input type="number" v-model="formData.day_of_month" class="form-control" min="1" max="31" placeholder="1-31 (опционально)">
+              <small class="form-hint">Если оставить пустым, будет использована дата из «Следующий запуск»</small>
+            </div>
 
-          <!-- Для еженедельных — день недели -->
-          <div class="form-group" v-if="formData.schedule_type === 'weekly'">
-            <label class="form-label">День недели</label>
-            <select v-model="formData.weekday" class="form-control">
-              <option :value="null">— Не указан —</option>
-              <option :value="0">Понедельник</option>
-              <option :value="1">Вторник</option>
-              <option :value="2">Среда</option>
-              <option :value="3">Четверг</option>
-              <option :value="4">Пятница</option>
-              <option :value="5">Суббота</option>
-              <option :value="6">Воскресенье</option>
-            </select>
-          </div>
+            <!-- Для еженедельных — день недели -->
+            <div class="form-group" v-if="formData.schedule_type === 'weekly'">
+              <label class="form-label">День недели</label>
+              <select v-model="formData.weekday" class="form-control">
+                <option :value="null">— Не указан —</option>
+                <option :value="0">Понедельник</option>
+                <option :value="1">Вторник</option>
+                <option :value="2">Среда</option>
+                <option :value="3">Четверг</option>
+                <option :value="4">Пятница</option>
+                <option :value="5">Суббота</option>
+                <option :value="6">Воскресенье</option>
+              </select>
+            </div>
 
-          <div class="form-group">
-            <label class="form-label required">Дата начала</label>
-            <input type="date" v-model="formData.start_date" class="form-control" required>
-          </div>
+            <div class="form-group">
+              <label class="form-label required">Дата начала</label>
+              <input type="date" v-model="formData.start_date" class="form-control" required>
+            </div>
 
-          <div class="form-group">
-            <label class="form-label required">Следующий запуск</label>
-            <input type="date" v-model="formData.next_run_date" class="form-control" required>
-            <small class="form-hint">Celery запустит операцию, когда эта дата наступит</small>
-          </div>
+            <div class="form-group">
+              <label class="form-label required">Следующий запуск</label>
+              <input type="date" v-model="formData.next_run_date" class="form-control" required>
+              <small class="form-hint">Celery запустит операцию, когда эта дата наступит</small>
+            </div>
 
-          <div class="form-group">
-            <label class="form-label">Дата окончания</label>
-            <input type="date" v-model="formData.end_date" class="form-control">
-            <small class="form-hint">Оставьте пустым для бессрочной операции</small>
-          </div>
+            <div class="form-group">
+              <label class="form-label">Дата окончания</label>
+              <input type="date" v-model="formData.end_date" class="form-control">
+              <small class="form-hint">Оставьте пустым для бессрочной операции</small>
+            </div>
 
-          <div class="form-group">
-            <label class="form-label">Комментарий</label>
-            <textarea v-model="formData.comment" class="form-control" rows="2" placeholder="Необязательно"></textarea>
-          </div>
+            <div class="form-group">
+              <label class="form-label">Комментарий</label>
+              <textarea v-model="formData.comment" class="form-control" rows="2" placeholder="Необязательно"></textarea>
+            </div>
 
-          <div class="form-group">
-            <label class="checkbox-label">
-              <input type="checkbox" v-model="formData.is_active">
-              <span>Активна</span>
-            </label>
-          </div>
+            <div class="form-group">
+              <label class="checkbox-label">
+                <input type="checkbox" v-model="formData.is_active">
+                <span>Активна</span>
+              </label>
+            </div>
 
-          <div class="form-group">
-            <label class="form-checkbox">
-              <input type="checkbox" v-model="formData.is_subscription">
-              <span> Это подписка (учитывать в трекере подписок)</span>
-            </label>
-          </div>
+            <div class="form-group">
+              <label class="form-checkbox">
+                <input type="checkbox" v-model="formData.is_subscription">
+                <span> Это подписка (учитывать в трекере подписок)</span>
+              </label>
+            </div>
 
-          <div class="alert alert-info">
-            <i class="fas fa-info-circle"></i>
-            Задача создаст транзакцию, обновит баланс счёта и перенесёт «Следующий запуск» на следующий период.
+            <div class="alert alert-info">
+              <i class="fas fa-info-circle"></i>
+              Задача создаст транзакцию, обновит баланс счёта и перенесёт «Следующий запуск» на следующий период.
+            </div>
           </div>
-
           <div class="modal-footer">
             <button type="button" @click="closeModal" class="btn btn-secondary">Отмена</button>
             <button type="submit" class="btn btn-primary" :disabled="saving">
@@ -338,8 +339,10 @@
           <h3>Удалить регулярную операцию?</h3>
           <button class="modal-close" @click="showDeleteModal = false">&times;</button>
         </div>
-        <p>Вы уверены, что хотите удалить <strong>"{{ itemToDelete?.title }}"</strong>?</p>
-        <p class="text-muted">Уже созданные транзакции останутся в истории.</p>
+        <div class="modal-body">
+          <p>Вы уверены, что хотите удалить <strong>"{{ itemToDelete?.title }}"</strong>?</p>
+          <p class="text-muted">Уже созданные транзакции останутся в истории.</p>
+        </div>
         <div class="modal-footer">
           <button @click="showDeleteModal = false" class="btn btn-secondary">Отмена</button>
           <button @click="deleteRecurring" class="btn btn-danger">Удалить</button>
