@@ -1,80 +1,89 @@
 <template>
   <div class="timesheets-container" v-if="monthlyStats">
-    <!-- Заголовок -->
     <div class="page-header">
       <h1 class="page-title">
         <i class="fas fa-calendar-alt"></i>
         Мой график
       </h1>
-      <div class="header-actions">
-        <button class="btn btn-secondary" @click="openSettingsModal">
-          <i class="fas fa-cog"></i>
-          <span class="btn-text">Настройки</span>
-        </button>
-        <button class="btn btn-primary" @click="openAddManyModal">
-          <i class="fas fa-layer-group"></i>
-          <span class="btn-text">Проставить смены</span>
-        </button>
-        <button class="btn btn-info" @click="openYearStatsModal">
-          <i class="fas fa-chart-line"></i>
-          <span class="btn-text">Статистика за год</span>
-        </button>
-        <button class="btn btn-vacation" @click="openVacationModal">
-          <i class="fas fa-umbrella-beach"></i>
-          <span class="btn-text">Отпуск/Больничный</span>
-        </button>
-      </div>
-    </div>
 
-    <!-- ============================================================ -->
-    <!-- БЛОК ЦЕЛИ ПО МОТИВАЦИИ                                       -->
-    <!-- ============================================================ -->
-    <div v-if="currentGoal" class="goal-progress-card" :class="goalProgressClass">
-      <div class="goal-progress-header">
-        <div class="goal-title">
-          <span v-if="isGoalAchieved" class="goal-achieved-icon">🏆</span>
-          <span v-else>🎯</span>
-          Цель по мотивации
-        </div>
-        <div class="goal-values">
-          <strong>{{ formatNumber(goalCurrentAmount) }} ₽</strong> / {{ formatNumber(currentGoal.amount) }} ₽
-        </div>
-      </div>
-
-      <div class="goal-progress-bar">
-        <div class="goal-progress-fill" :style="{ width: Math.min(goalProgressPercent, 100) + '%' }"></div>
-        <span class="goal-percent-badge">{{ Math.round(goalProgressPercent) }}%</span>
-      </div>
-
-      <div v-if="goalForecastInfo" class="goal-forecast" :class="goalForecastInfo.status">
-        <i class="fas" :class="goalForecastInfo.icon"></i>
-        <span>{{ goalForecastInfo.text }}</span>
-      </div>
-
-      <div v-if="isGoalAchieved" class="goal-achieved-banner">
-        🎉 Цель достигнута! Отличная работа!
-      </div>
-
-      <button class="goal-edit-btn" @click="openGoalModal" title="Изменить цель">
-        <i class="fas fa-pen"></i>
+      <button class="btn toggle-panel-btn" :class="{ 'is-active': showHeaderPanel }" @click="showHeaderPanel = !showHeaderPanel" aria-label="Меню действий">
+        <i class="fas" :class="showHeaderPanel ? 'fa-times' : 'fa-sliders-h'"></i>
+        <span class="btn-text">{{ showHeaderPanel ? 'Скрыть' : 'Меню' }}</span>
       </button>
     </div>
 
-    <div v-else class="goal-empty-card">
-      <button class="btn-add-goal" @click="openGoalModal">
-        <i class="fas fa-bullseye"></i> Поставить цель по мотивации на этот месяц
-      </button>
-    </div>
+    <transition name="slide-fade">
+      <div v-if="showHeaderPanel" class="collapsible-panel">
+        <div class="panel-actions-grid">
+          <button class="btn btn-secondary" @click="openSettingsModal">
+            <i class="fas fa-cog"></i>
+            <span>Настройки</span>
+          </button>
+          <button class="btn btn-primary" @click="openAddManyModal">
+            <i class="fas fa-layer-group"></i>
+            <span>Проставить смены</span>
+          </button>
+          <button class="btn btn-info" @click="openYearStatsModal">
+            <i class="fas fa-chart-line"></i>
+            <span>Статистика за год</span>
+          </button>
+          <button class="btn btn-vacation" @click="openVacationModal">
+            <i class="fas fa-umbrella-beach"></i>
+            <span>Отпуск/Больничный</span>
+          </button>
+        </div>
 
-    <!-- Навигация по месяцам -->
+        <div class="panel-divider"></div>
+
+        <div class="panel-goal">
+          <div v-if="currentGoal" class="goal-progress-card" :class="goalProgressClass">
+            <div class="goal-progress-header">
+              <div class="goal-title">
+                <span v-if="isGoalAchieved" class="goal-achieved-icon">🏆</span>
+                <span v-else>🎯</span>
+                Цель по мотивации
+              </div>
+              <div class="goal-values">
+                <strong>{{ formatNumber(goalCurrentAmount) }} ₽</strong> / {{ formatNumber(currentGoal.amount) }} ₽
+              </div>
+            </div>
+
+            <div class="goal-progress-bar">
+              <div class="goal-progress-fill" :style="{ width: Math.min(goalProgressPercent, 100) + '%' }"></div>
+              <span class="goal-percent-badge">{{ Math.round(goalProgressPercent) }}%</span>
+            </div>
+
+            <div v-if="goalForecastInfo" class="goal-forecast" :class="goalForecastInfo.status">
+              <i class="fas" :class="goalForecastInfo.icon"></i>
+              <span>{{ goalForecastInfo.text }}</span>
+            </div>
+
+            <div v-if="isGoalAchieved" class="goal-achieved-banner">
+              🎉 Цель достигнута! Отличная работа!
+            </div>
+
+            <button class="goal-edit-btn" @click="openGoalModal" title="Изменить цель">
+              <i class="fas fa-pen"></i>
+            </button>
+          </div>
+
+          <div v-else class="goal-empty-card">
+            <button class="btn-add-goal" @click="openGoalModal">
+              <i class="fas fa-bullseye"></i> Поставить цель по мотивации на этот месяц
+            </button>
+          </div>
+        </div>
+      </div>
+    </transition>
+
     <div class="month-navigation">
-      <button class="btn-nav" @click="previousMonth">
+      <button class="btn-nav" @click="previousMonth" aria-label="Предыдущий месяц">
         <i class="fas fa-chevron-left"></i>
       </button>
       <div class="current-month">
         <h2>{{ currentMonthName }} {{ currentYear }}</h2>
       </div>
-      <button class="btn-nav" @click="nextMonth">
+      <button class="btn-nav" @click="nextMonth" aria-label="Следующий месяц">
         <i class="fas fa-chevron-right"></i>
       </button>
       <button class="btn-today" @click="goToToday">
@@ -83,9 +92,6 @@
       </button>
     </div>
 
-    <!-- ============================================================ -->
-    <!-- ПОДСКАЗКА СВАЙПА (показывается один раз на мобильных)         -->
-    <!-- ============================================================ -->
     <div v-if="showSwipeHint" class="swipe-hint">
       <i class="fas fa-arrows-alt-h"></i>
       <span>Свайпайте влево / вправо для смены месяца</span>
@@ -94,9 +100,6 @@
       </button>
     </div>
 
-    <!-- ============================================================ -->
-    <!-- КАЛЕНДАРЬ (свайп-зона)                                       -->
-    <!-- ============================================================ -->
     <div
       ref="swipeAreaRef"
       class="calendar-swipe-area"
@@ -106,14 +109,12 @@
       @touchcancel="onCalendarTouchCancel"
     >
       <div class="swipe-track" :style="swipeTrackStyle">
-        <!-- Дни недели -->
         <div class="weekdays">
           <div v-for="day in weekDays" :key="day" class="weekday" :class="{'weekend': day === 'Сб' || day === 'Вс'}">
             {{ day }}
           </div>
         </div>
 
-        <!-- Сетка -->
         <div class="calendar-grid" :style="{ gridTemplateRows: `repeat(${calendarRows}, 1fr)` }">
           <div
             v-for="(day, index) in calendarDays"
@@ -132,12 +133,10 @@
           >
             <div class="day-number">{{ day.dayNumber }}</div>
             <div v-if="day.isCurrentMonth && day.isVacation" class="day-status vacation-status">
-              <i class="fas fa-umbrella-beach"></i>
-              <span>О</span>
+              <i class="fas fa-umbrella-beach"></i><span>О</span>
             </div>
             <div v-else-if="day.isCurrentMonth && day.isSick" class="day-status sick-status">
-              <i class="fas fa-thermometer-half"></i>
-              <span>Б</span>
+              <i class="fas fa-thermometer-half"></i><span>Б</span>
             </div>
             <div v-else-if="day.isCurrentMonth && day.hasShift && day.earned && day.earned > 0" class="day-earned">
               {{ formatNumberShort(day.earned) }} ₽
@@ -150,9 +149,6 @@
       </div>
     </div>
 
-    <!-- ============================================================ -->
-    <!-- ИНДИКАТОР МЕСЯЦЕВ (точки)                                    -->
-    <!-- ============================================================ -->
     <div class="month-indicator">
       <button
         v-for="m in 12"
@@ -165,7 +161,6 @@
       ></button>
     </div>
 
-    <!-- Детальная статистика за месяц -->
     <div class="month-statistics">
       <div class="modern-stats-grid">
         <div class="modern-stat-card" v-if="hasPeriodData(monthlyStats.period_one)" @click="openStatsModal('period1')">
@@ -203,9 +198,6 @@
       </div>
     </div>
 
-    <!-- ============================================================ -->
-    <!-- МОДАЛКА: Детальная статистика                                -->
-    <!-- ============================================================ -->
     <div v-if="showStatsModal" class="modal modal-bottom-sheet" @click.self="closeStatsModal">
       <div class="modal-content">
         <div class="modal-header" :class="selectedStatsType === 'total' ? 'total-header' : ''">
@@ -221,17 +213,14 @@
             <span class="stat-label">Часы:</span>
             <span class="stat-number">{{ statsModalData.total_base_hours }} ч</span>
           </div>
-
           <div v-if="statsModalData.total_earned_hours" class="stat-line">
             <span class="stat-label">Заработано за часы:</span>
             <span class="stat-number">{{ formatNumber(statsModalData.total_earned_hours) }} ₽</span>
           </div>
-
           <div v-if="statsModalData.total_earned_cold" class="stat-line">
             <span class="stat-label">Доплата за холод:</span>
             <span class="stat-number">{{ formatNumber(statsModalData.total_earned_cold) }} ₽</span>
           </div>
-
           <div v-if="getMotivationTotal(statsModalData) > 0" class="stat-line award-line">
             <span class="stat-label">🏆 Мотивация (всего):</span>
             <span class="stat-number award">{{ formatNumber(getMotivationTotal(statsModalData)) }} ₽</span>
@@ -252,7 +241,6 @@
             <span class="stat-label">— Непроизводственные:</span>
             <span class="stat-number">{{ formatNumber(statsModalData.total_earned_for_non_production) }} ₽ ({{ formatNumber(statsModalData.total_hours_for_non_production) }} ч)</span>
           </div>
-
           <div v-if="statsModalData.total_overtime" class="stat-line">
             <span class="stat-label">Доплата за переработку:</span>
             <span class="stat-number overtime">{{ formatNumber(statsModalData.total_overtime) }} ₽</span>
@@ -273,12 +261,10 @@
                 <span class="stat-label">Кол-во операций:</span>
                 <span class="stat-number">{{ getOperationsTotal(statsModalData) }}</span>
               </div>
-
               <div v-if="getOperationsTotal(statsModalData) && statsModalData.total_base_hours" class="stat-line productivity-line">
                 <span class="stat-label">⚡ Производительность:</span>
                 <span class="stat-number productivity">{{ getProductivity(getOperationsTotal(statsModalData), statsModalData.total_base_hours) }} оп/ч</span>
               </div>
-
               <template v-if="selectedStatsType === 'total'">
                 <div v-if="statsModalData.total_earned_hours && statsModalData.total_earned" class="stat-line hours-percent-line">
                   <span class="stat-label">⏳ Доля оплаты за часы:</span>
@@ -301,7 +287,6 @@
                   <span class="stat-number overtime">{{ getOvertimePercent(statsModalData.total_overtime, statsModalData.total_earned) }}%</span>
                 </div>
               </template>
-
               <div v-if="selectedStatsType === 'total' && periodOneProductivity !== null && periodTwoProductivity !== null" class="dynamics-line">
                 <div class="dynamics-header">📈 Динамика производительности</div>
                 <div class="dynamics-content">
@@ -313,7 +298,6 @@
                   </span>
                 </div>
               </div>
-
               <div v-if="selectedStatsType === 'period1' && periodOneBestDay" class="best-day-period">
                 <div class="best-day-header">🏆 Лучший день периода</div>
                 <div class="best-day-content">
@@ -330,7 +314,6 @@
                   <span class="best-day-productivity">{{ periodTwoBestDay.productivity.toFixed(2) }} оп/ч</span>
                 </div>
               </div>
-
               <div v-if="selectedStatsType === 'total' && monthBestDay" class="best-day-month">
                 <div class="best-day-header">🏆 Лучший день месяца</div>
                 <div class="best-day-content">
@@ -359,14 +342,12 @@
 
         <div class="modal-footer">
           <button class="btn-primary btn-save" @click="closeStatsModal">
-            <i class="fas fa-check"></i>
-            <span>Понятно</span>
+            <i class="fas fa-check"></i><span>Понятно</span>
           </button>
         </div>
       </div>
     </div>
 
-    <!-- МОДАЛКА: Цель -->
     <div v-if="showGoalModal" class="modal modal-bottom-sheet" @click.self="closeGoalModal">
       <div class="modal-content">
         <div class="modal-header">
@@ -395,19 +376,16 @@
       </div>
     </div>
 
-    <!-- МОДАЛКА: Групповое проставление смен -->
     <div v-if="showAddManyModal" class="modal modal-bottom-sheet" @click.self="closeAddManyModal">
       <div class="modal-content">
         <div class="modal-header">
           <h3><i class="fas fa-layer-group"></i> Смены</h3>
           <div class="header-tools">
             <button class="btn-compact btn-success" @click="selectAllDatesInMonth" title="Выбрать все">
-              <i class="fas fa-check-double"></i>
-              <span class="btn-text-compact">Все</span>
+              <i class="fas fa-check-double"></i><span class="btn-text-compact">Все</span>
             </button>
             <button class="btn-compact btn-warning" @click="clearAllDates" title="Очистить">
-              <i class="fas fa-times"></i>
-              <span class="btn-text-compact">Очистить</span>
+              <i class="fas fa-times"></i><span class="btn-text-compact">Очистить</span>
             </button>
             <button class="modal-close" @click="closeAddManyModal">&times;</button>
           </div>
@@ -464,7 +442,6 @@
       </div>
     </div>
 
-    <!-- МОДАЛКА: День -->
     <div v-if="showShiftModal" class="modal modal-bottom-sheet" @click.self="closeShiftModal">
       <div class="modal-content">
         <div class="modal-header">
@@ -474,18 +451,14 @@
 
         <div v-if="shiftDetails && !selectedDay?.isVacation && !selectedDay?.isSick" class="day-summary-bar">
           <div class="summary-chip">
-            <span>💰</span>
-            <span class="summary-chip-value">{{ formatNumber(shiftDetails.earned) }} ₽</span>
+            <span>💰</span><span class="summary-chip-value">{{ formatNumber(shiftDetails.earned) }} ₽</span>
           </div>
           <div class="summary-chip">
-            <span>⏱</span>
-            <span class="summary-chip-value">{{ shiftDetails.base_hours }} ч</span>
+            <span>⏱</span><span class="summary-chip-value">{{ shiftDetails.base_hours }} ч</span>
           </div>
           <div v-if="getOperationsTotal(shiftDetails) && shiftDetails.base_hours" class="summary-chip">
             <span>⚡</span>
-            <span class="summary-chip-value">
-              {{ getProductivity(getOperationsTotal(shiftDetails), shiftDetails.base_hours) }} оп/ч
-            </span>
+            <span class="summary-chip-value">{{ getProductivity(getOperationsTotal(shiftDetails), shiftDetails.base_hours) }} оп/ч</span>
             <span class="summary-chip-extra">({{ getOperationsTotal(shiftDetails) }} оп)</span>
           </div>
         </div>
@@ -505,57 +478,38 @@
           <template v-else>
             <div v-if="shiftDetails" class="day-details">
               <div class="day-breakdown-header">📋 Из чего складывается:</div>
-
               <div v-if="shiftDetails.earned_hours" class="simple-line">
                 <span class="simple-line-label">⏳ За часы</span>
-                <span class="simple-line-value">
-                  {{ formatNumber(shiftDetails.earned_hours) }} ₽
-                  <span class="percent-badge hours-percent-badge">{{ getHoursPercent(shiftDetails.earned_hours, shiftDetails.earned) }}%</span>
-                </span>
+                <span class="simple-line-value">{{ formatNumber(shiftDetails.earned_hours) }} ₽ <span class="percent-badge hours-percent-badge">{{ getHoursPercent(shiftDetails.earned_hours, shiftDetails.earned) }}%</span></span>
               </div>
-
               <div v-if="shiftDetails.earned_cold" class="simple-line">
                 <span class="simple-line-label">❄️ Холод</span>
-                <span class="simple-line-value">
-                  {{ formatNumber(shiftDetails.earned_cold) }} ₽
-                  <span class="percent-badge cold-percent-badge">{{ getColdPercent(shiftDetails.earned_cold, shiftDetails.earned) }}%</span>
-                </span>
+                <span class="simple-line-value">{{ formatNumber(shiftDetails.earned_cold) }} ₽ <span class="percent-badge cold-percent-badge">{{ getColdPercent(shiftDetails.earned_cold, shiftDetails.earned) }}%</span></span>
               </div>
-
               <div v-if="shiftDetails.earned_overtime" class="simple-line">
                 <span class="simple-line-label">⏱️ Переработка</span>
-                <span class="simple-line-value">
-                  {{ formatNumber(shiftDetails.earned_overtime) }} ₽
-                  <span class="percent-badge overtime-percent-badge">{{ getOvertimePercent(shiftDetails.earned_overtime, shiftDetails.earned) }}%</span>
-                </span>
+                <span class="simple-line-value">{{ formatNumber(shiftDetails.earned_overtime) }} ₽ <span class="percent-badge overtime-percent-badge">{{ getOvertimePercent(shiftDetails.earned_overtime, shiftDetails.earned) }}%</span></span>
               </div>
 
               <div v-if="getMotivationTotal(shiftDetails) > 0" class="accordion-item">
                 <div class="accordion-header" @click="toggleDaySection('motivation')">
                   <span class="accordion-icon">🏆</span>
                   <span class="accordion-title">Мотивация</span>
-                  <span class="accordion-value">
-                    {{ formatNumber(getMotivationTotal(shiftDetails)) }} ₽
-                    <span class="percent-badge award-percent-badge">{{ getAwardPercent(getMotivationTotal(shiftDetails), shiftDetails.earned) }}%</span>
-                  </span>
+                  <span class="accordion-value">{{ formatNumber(getMotivationTotal(shiftDetails)) }} ₽ <span class="percent-badge award-percent-badge">{{ getAwardPercent(getMotivationTotal(shiftDetails), shiftDetails.earned) }}%</span></span>
                   <i class="fas" :class="openDaySections.motivation ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
                 </div>
                 <div v-show="openDaySections.motivation" class="accordion-body">
                   <div v-if="shiftDetails.motivation_collect" class="stat-line sub-line">
-                    <span class="stat-label">Набор:</span>
-                    <span class="stat-number">{{ formatNumber(shiftDetails.motivation_collect) }} ₽ ({{ shiftDetails.count_operations_collect || 0 }} оп)</span>
+                    <span class="stat-label">Набор:</span><span class="stat-number">{{ formatNumber(shiftDetails.motivation_collect) }} ₽ ({{ shiftDetails.count_operations_collect || 0 }} оп)</span>
                   </div>
                   <div v-if="shiftDetails.motivation_replenishment" class="stat-line sub-line">
-                    <span class="stat-label">Пополнение:</span>
-                    <span class="stat-number">{{ formatNumber(shiftDetails.motivation_replenishment) }} ₽ ({{ shiftDetails.count_operations_replenishment || 0 }} оп)</span>
+                    <span class="stat-label">Пополнение:</span><span class="stat-number">{{ formatNumber(shiftDetails.motivation_replenishment) }} ₽ ({{ shiftDetails.count_operations_replenishment || 0 }} оп)</span>
                   </div>
                   <div v-if="shiftDetails.motivation_placement" class="stat-line sub-line">
-                    <span class="stat-label">Размещение:</span>
-                    <span class="stat-number">{{ formatNumber(shiftDetails.motivation_placement) }} ₽ ({{ shiftDetails.count_operations_placement || 0 }} оп)</span>
+                    <span class="stat-label">Размещение:</span><span class="stat-number">{{ formatNumber(shiftDetails.motivation_placement) }} ₽ ({{ shiftDetails.count_operations_placement || 0 }} оп)</span>
                   </div>
                   <div v-if="shiftDetails.earned_for_non_productive_work" class="stat-line sub-line">
-                    <span class="stat-label">Непроиз-е:</span>
-                    <span class="stat-number">{{ formatNumber(shiftDetails.earned_for_non_productive_work) }} ₽ ({{ formatNumber(shiftDetails.hours_non_productive) }} ч)</span>
+                    <span class="stat-label">Непроиз-е:</span><span class="stat-number">{{ formatNumber(shiftDetails.earned_for_non_productive_work) }} ₽ ({{ formatNumber(shiftDetails.hours_non_productive) }} ч)</span>
                   </div>
                 </div>
               </div>
@@ -582,16 +536,11 @@
                 <input type="number" v-model.number="editHours" class="form-control" min="0" step="0.5" />
               </div>
               <div v-if="selectedDay?.hasShift" class="motivation-section">
-                <button
-                  v-if="!isFutureDay(selectedDay)"
-                  class="btn-motivation"
-                  @click="openMotivationModal"
-                >
+                <button v-if="!isFutureDay(selectedDay)" class="btn-motivation" @click="openMotivationModal">
                   <i class="fas fa-star"></i> Добавить мотивацию / работы
                 </button>
                 <div v-else class="motivation-hint">
-                  <i class="fas fa-lock"></i>
-                  <span>Мотивацию можно добавить только после отработки смены</span>
+                  <i class="fas fa-lock"></i><span>Мотивацию можно добавить только после отработки смены</span>
                 </div>
               </div>
             </div>
@@ -613,8 +562,7 @@
           </template>
           <template v-else>
             <button class="btn-danger btn-save" @click="deleteVacationOrSick">
-              <i class="fas fa-trash"></i>
-              <span>Удалить {{ selectedDay.isVacation ? 'отпуск' : 'больничный' }}</span>
+              <i class="fas fa-trash"></i><span>Удалить {{ selectedDay.isVacation ? 'отпуск' : 'больничный' }}</span>
             </button>
             <button class="btn-icon btn-secondary" @click="closeShiftModal" title="Закрыть">
               <i class="fas fa-times"></i>
@@ -624,7 +572,6 @@
       </div>
     </div>
 
-    <!-- МОДАЛКА: Мотивация -->
     <div v-if="showMotivationModal" class="modal modal-bottom-sheet" @click.self="closeMotivationModal">
       <div class="modal-content">
         <div class="modal-header">
@@ -643,11 +590,11 @@
           </div>
           <div class="form-group" v-if="motivationData.type_operations !== 'non_productive'">
             <label class="form-label required">Кол-во операций</label>
-            <input type="number" v-model.number="motivationData.count_operations" class="form-control" min="0" placeholder="Введите количество" />
+            <input type="number" v-model.number="motivationData.count_operations" class="form-control" min="1" placeholder="Введите количество" />
           </div>
           <div class="form-group" v-else>
             <label class="form-label required">Кол-во часов</label>
-            <input type="number" v-model.number="motivationData.hours" class="form-control" min="0" step="0.5" placeholder="Введите часы" />
+            <input type="number" v-model.number="motivationData.hours" class="form-control" min="0.5" step="0.5" placeholder="Введите часы" />
           </div>
         </div>
         <div class="modal-footer">
@@ -662,7 +609,6 @@
       </div>
     </div>
 
-    <!-- МОДАЛКА: Настройки -->
     <div v-if="showSettingsModal" class="modal modal-bottom-sheet" @click.self="closeSettingsModal">
       <div class="modal-content">
         <div class="modal-header">
@@ -680,15 +626,15 @@
             <div v-show="openSettingsSections.main" class="accordion-body">
               <div class="form-group">
                 <label class="form-label required">Ставка за час</label>
-                <input type="number" v-model.number="settings.price_time" class="form-control" step="1" required />
+                <input type="number" v-model.number="settings.price_time" class="form-control" step="1" min="0" required />
               </div>
               <div class="form-group">
                 <label class="form-label">Доплата за переработку</label>
-                <input type="number" v-model.number="settings.price_overtime" class="form-control" step="1" />
+                <input type="number" v-model.number="settings.price_overtime" class="form-control" step="1" min="0" />
               </div>
               <div class="form-group">
                 <label class="form-label">Доплата за холод</label>
-                <input type="number" v-model.number="settings.price_cold" class="form-control" step="0.1" />
+                <input type="number" v-model.number="settings.price_cold" class="form-control" step="0.1" min="0" />
               </div>
             </div>
           </div>
@@ -703,15 +649,15 @@
             <div v-show="openSettingsSections.motivation" class="accordion-body">
               <div class="form-group">
                 <label class="form-label">Стоимость набора</label>
-                <input type="number" v-model.number="settings.price_collect" class="form-control" step="0.1" />
+                <input type="number" v-model.number="settings.price_collect" class="form-control" step="0.1" min="0" />
               </div>
               <div class="form-group">
                 <label class="form-label">Стоимость пополнения</label>
-                <input type="number" v-model.number="settings.price_replenishment" class="form-control" step="0.1" />
+                <input type="number" v-model.number="settings.price_replenishment" class="form-control" step="0.1" min="0" />
               </div>
               <div class="form-group">
                 <label class="form-label">Стоимость размещения</label>
-                <input type="number" v-model.number="settings.price_placement" class="form-control" step="0.1" />
+                <input type="number" v-model.number="settings.price_placement" class="form-control" step="0.1" min="0" />
               </div>
             </div>
           </div>
@@ -726,7 +672,7 @@
             <div v-show="openSettingsSections.other" class="accordion-body">
               <div class="form-group">
                 <label class="form-label">Час непроизводственных работ.</label>
-                <input type="number" v-model.number="settings.price_non_productive_work" class="form-control" step="0.1" />
+                <input type="number" v-model.number="settings.price_non_productive_work" class="form-control" step="0.1" min="0" />
               </div>
             </div>
           </div>
@@ -746,7 +692,6 @@
       </div>
     </div>
 
-    <!-- МОДАЛКА: Статистика за год -->
     <div v-if="showYearStatsModal" class="modal modal-bottom-sheet" @click.self="closeYearStatsModal">
       <div class="modal-content">
         <div class="modal-header">
@@ -787,16 +732,13 @@
                 <span class="percent-badge">{{ getAwardPercent(getYearMotivationTotal(yearStats), yearStats.total_earned) }}%</span>
               </div>
               <div v-if="yearStats.total_earned_collect" class="stat-line sub-line">
-                <span class="stat-label">— Набор:</span>
-                <span class="stat-number">{{ formatNumber(yearStats.total_earned_collect) }} ₽</span>
+                <span class="stat-label">— Набор:</span><span class="stat-number">{{ formatNumber(yearStats.total_earned_collect) }} ₽</span>
               </div>
               <div v-if="yearStats.total_earned_replenishment" class="stat-line sub-line">
-                <span class="stat-label">— Пополнение:</span>
-                <span class="stat-number">{{ formatNumber(yearStats.total_earned_replenishment) }} ₽</span>
+                <span class="stat-label">— Пополнение:</span><span class="stat-number">{{ formatNumber(yearStats.total_earned_replenishment) }} ₽</span>
               </div>
               <div v-if="yearStats.total_earned_placement" class="stat-line sub-line">
-                <span class="stat-label">— Размещение:</span>
-                <span class="stat-number">{{ formatNumber(yearStats.total_earned_placement) }} ₽</span>
+                <span class="stat-label">— Размещение:</span><span class="stat-number">{{ formatNumber(yearStats.total_earned_placement) }} ₽</span>
               </div>
             </div>
 
@@ -815,20 +757,17 @@
             </div>
           </div>
           <div v-else class="no-data">
-            <i class="fas fa-chart-line"></i>
-            <p>Нет данных за {{ selectedYear }} год</p>
+            <i class="fas fa-chart-line"></i><p>Нет данных за {{ selectedYear }} год</p>
           </div>
         </div>
         <div class="modal-footer">
           <button class="btn-primary btn-save" @click="closeYearStatsModal">
-            <i class="fas fa-times"></i>
-            <span>Закрыть</span>
+            <i class="fas fa-times"></i><span>Закрыть</span>
           </button>
         </div>
       </div>
     </div>
 
-    <!-- МОДАЛКА: Отпуск / Больничный -->
     <div v-if="showVacationModal" class="modal modal-bottom-sheet" @click.self="closeVacationModal">
       <div class="modal-content">
         <div class="modal-header">
@@ -849,7 +788,7 @@
           </div>
           <div class="form-group">
             <label class="form-label required">Количество дней</label>
-            <input type="number" v-model.number="vacationData.number_of_days" class="form-control" min="1" required />
+            <input type="number" v-model.number="vacationData.number_of_days" class="form-control" min="1" max="365" required />
           </div>
           <div class="vacation-preview" v-if="vacationData.start_date && vacationData.number_of_days > 0">
             <p>Будет добавлено <strong>{{ vacationData.number_of_days }}</strong> дней с <strong>{{ formatDateForDisplay(vacationData.start_date) }}</strong></p>
@@ -887,6 +826,15 @@
 import { ref, computed, onMounted } from 'vue'
 import apiService from '../services/api.js'
 
+const safeStorage = {
+  get(key) {
+    try { return localStorage.getItem(key) } catch (e) { return null }
+  },
+  set(key, val) {
+    try { localStorage.setItem(key, val) } catch (e) {}
+  }
+}
+
 export default {
   name: 'TimesheetsView',
   setup() {
@@ -894,15 +842,10 @@ export default {
     const shifts = ref([])
     const monthlyStats = ref(null)
     const yearStats = ref(null)
-    const yearStatsYear = ref(null)
+
     const settings = ref({
-      price_time: 0,
-      price_overtime: 0,
-      price_cold: 0,
-      price_collect: 0,
-      price_replenishment: 0,
-      price_placement: 0,
-      price_non_productive_work: 0
+      price_time: 0, price_overtime: 0, price_cold: 0, price_collect: 0,
+      price_replenishment: 0, price_placement: 0, price_non_productive_work: 0
     })
     const hasSettings = ref(false)
 
@@ -913,6 +856,7 @@ export default {
     const isSavingSettings = ref(false)
     const isSavingVacation = ref(false)
     const isSavingMany = ref(false)
+    const isSavingGoal = ref(false)
 
     const showShiftModal = ref(false)
     const showSettingsModal = ref(false)
@@ -920,8 +864,10 @@ export default {
     const showYearStatsModal = ref(false)
     const showVacationModal = ref(false)
     const showMotivationModal = ref(false)
-
     const showStatsModal = ref(false)
+    const showGoalModal = ref(false)
+    const showHeaderPanel = ref(false)
+
     const selectedStatsType = ref('total')
     const showStatsCurrency = ref(false)
     const openStatsAnalytics = ref(false)
@@ -944,34 +890,20 @@ export default {
       type_days: 'Отпуск'
     })
 
-    const openDaySections = ref({
-      motivation: false,
-      currency: false
-    })
-    const openSettingsSections = ref({
-      main: true,
-      motivation: false,
-      other: false
-    })
+    const openDaySections = ref({ motivation: false, currency: false })
+    const openSettingsSections = ref({ main: true, motivation: false, other: false })
 
     const selectionDate = ref(new Date())
-    const manyShiftsData = ref({
-      hours: 12,
-      selectedDates: []
-    })
+    const manyShiftsData = ref({ hours: 12, selectedDates: [] })
     const selectedYear = ref(new Date().getFullYear())
     const availableYears = ref([])
 
     const weekDays = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']
     const monthNames = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь']
 
-    // --- ЦЕЛИ ПО МОТИВАЦИИ ---
     const currentGoal = ref(null)
-    const showGoalModal = ref(false)
-    const isSavingGoal = ref(false)
     const goalData = ref({ amount: null })
 
-    // --- СВАЙП КАЛЕНДАРЯ ---
     const swipeAreaRef = ref(null)
     const dragOffset = ref(0)
     const isDragging = ref(false)
@@ -990,7 +922,6 @@ export default {
     const CLICK_SUPPRESS_MS = 400
     const SWIPE_ANIM_DURATION = 220
 
-    // --- ПОДСКАЗКА СВАЙПА ---
     const SWIPE_HINT_KEY = 'timesheets_swipe_hint_dismissed_v1'
     const showSwipeHint = ref(false)
 
@@ -1038,11 +969,7 @@ export default {
 
       if (isMonthEnded) {
         const diff = currentGoal.value.amount - goalCurrentAmount.value
-        return {
-          text: `Месяц завершен. Не хватило ${formatNumber(diff)} ₽ до цели`,
-          status: 'danger',
-          icon: 'fa-flag-checkered'
-        }
+        return { text: `Месяц завершен. Не хватило ${formatNumber(diff)} ₽ до цели`, status: 'danger', icon: 'fa-flag-checkered' }
       }
 
       const workedShifts = shifts.value.filter(s => {
@@ -1059,26 +986,20 @@ export default {
         return shiftDate > todayStr
       })
 
-      if (workedShifts.length === 0) {
-        return { text: 'Нет отработанных смен для прогноза', status: 'neutral', icon: 'fa-info-circle' }
-      }
-
-      if (futureShifts.length === 0) {
-        return { text: 'Проставьте смены на будущее для прогноза', status: 'neutral', icon: 'fa-calendar-plus' }
-      }
+      if (workedShifts.length === 0) return { text: 'Нет отработанных смен для прогноза', status: 'neutral', icon: 'fa-info-circle' }
+      if (futureShifts.length === 0) return { text: 'Проставьте смены на будущее для прогноза', status: 'neutral', icon: 'fa-calendar-plus' }
 
       const avgPerShift = goalCurrentAmount.value / workedShifts.length
       const forecast = goalCurrentAmount.value + (avgPerShift * futureShifts.length)
 
       if (forecast >= currentGoal.value.amount) {
-        return { text: `🔥 Отличный темп! Прогноз: ${formatNumber(forecast)} ₽`, status: 'success', icon: 'fa-chart-line' }
+        return { text: `Отличный темп! Прогноз: ${formatNumber(forecast)} ₽`, status: 'success', icon: 'fa-chart-line' }
       } else {
         const diff = currentGoal.value.amount - forecast
-        return { text: `⚠️ Прогноз: ${formatNumber(forecast)} ₽ (не хватает ${formatNumber(diff)} ₽)`, status: 'warning', icon: 'fa-exclamation-triangle' }
+        return { text: `Прогноз: ${formatNumber(forecast)} ₽ (не хватает ${formatNumber(diff)} ₽)`, status: 'warning', icon: 'fa-exclamation-triangle' }
       }
     })
 
-    // --- СВАЙП: методы ---
     const getSwipeWidth = () => {
       if (swipeAreaRef.value && typeof swipeAreaRef.value.offsetWidth === 'number') {
         return swipeAreaRef.value.offsetWidth || (typeof window !== 'undefined' ? window.innerWidth : 400)
@@ -1096,9 +1017,7 @@ export default {
       return {
         transform: offset !== 0 ? `translateX(${offset}px)` : 'none',
         opacity,
-        transition: transitioning
-          ? `transform ${SWIPE_ANIM_DURATION}ms cubic-bezier(0.4, 0, 0.2, 1), opacity ${SWIPE_ANIM_DURATION}ms ease`
-          : 'none'
+        transition: transitioning ? `transform ${SWIPE_ANIM_DURATION}ms cubic-bezier(0.4, 0, 0.2, 1), opacity ${SWIPE_ANIM_DURATION}ms ease` : 'none'
       }
     })
 
@@ -1115,7 +1034,6 @@ export default {
 
     const onCalendarTouchMove = (e) => {
       if (!touchActive || isAnimatingSwipe.value) return
-
       const t = e.changedTouches[0]
       const deltaX = t.clientX - touchStartX.value
       const deltaY = t.clientY - touchStartY.value
@@ -1131,40 +1049,25 @@ export default {
           return
         }
       }
-
       dragOffset.value = deltaX
     }
 
     const commitSwipe = (direction) => {
       isAnimatingSwipe.value = true
       lastSwipeEndTime.value = Date.now()
-
       const width = getSwipeWidth()
       const outgoingX = direction === 'next' ? -width : width
-
-      // Фаза 1: анимация вылета
       dragOffset.value = outgoingX
 
       setTimeout(() => {
-        // Фаза 2: подмена месяца + мгновенный перенос на противоположную сторону
         suppressTransition.value = true
-
         if (direction === 'next') nextMonth()
         else previousMonth()
-
         dragOffset.value = direction === 'next' ? width : -width
-
-        // Форсируем reflow, чтобы стиль с transition:none применился
-        if (swipeAreaRef.value) {
-          // eslint-disable-next-line no-unused-expressions
-          swipeAreaRef.value.offsetHeight
-        }
-
-        // Фаза 3: анимация влёта
+        if (swipeAreaRef.value) swipeAreaRef.value.offsetHeight
         requestAnimationFrame(() => {
           suppressTransition.value = false
           dragOffset.value = 0
-
           setTimeout(() => {
             isAnimatingSwipe.value = false
             lastSwipeEndTime.value = Date.now()
@@ -1188,14 +1091,12 @@ export default {
       const deltaX = t.clientX - touchStartX.value
       const dt = Math.max(Date.now() - touchStartTime.value, 1)
       const velocity = Math.abs(deltaX) / dt
-
       const shouldCommit = Math.abs(deltaX) > SWIPE_THRESHOLD || velocity > VELOCITY_THRESHOLD
 
       isDragging.value = false
 
       if (shouldCommit) {
-        const direction = deltaX < 0 ? 'next' : 'prev'
-        commitSwipe(direction)
+        commitSwipe(deltaX < 0 ? 'next' : 'prev')
       } else {
         dragOffset.value = 0
       }
@@ -1208,27 +1109,19 @@ export default {
       dragOffset.value = 0
     }
 
-    // --- ПОДСКАЗКА СВАЙПА: методы ---
     const initSwipeHint = () => {
       if (typeof window === 'undefined') return
       if (window.innerWidth > 768) return
-      try {
-        if (localStorage.getItem(SWIPE_HINT_KEY)) return
-      } catch (e) { /* localStorage может быть недоступен */ }
+      if (safeStorage.get(SWIPE_HINT_KEY)) return
       showSwipeHint.value = true
-      setTimeout(() => {
-        if (showSwipeHint.value) dismissSwipeHint()
-      }, 8000)
+      setTimeout(() => { if (showSwipeHint.value) dismissSwipeHint() }, 8000)
     }
 
     const dismissSwipeHint = () => {
       showSwipeHint.value = false
-      try {
-        localStorage.setItem(SWIPE_HINT_KEY, '1')
-      } catch (e) { /* ignore */ }
+      safeStorage.set(SWIPE_HINT_KEY, '1')
     }
 
-    // --- ИНДИКАТОР МЕСЯЦЕВ ---
     const currentMonthNumber = computed(() => currentDate.value.getMonth() + 1)
 
     const jumpToMonth = (monthNum) => {
@@ -1237,7 +1130,6 @@ export default {
       loadData()
     }
 
-    // --- МОДАЛКА СТАТИСТИКИ ---
     const openStatsModal = (type) => {
       selectedStatsType.value = type
       showStatsCurrency.value = false
@@ -1264,14 +1156,9 @@ export default {
       if (!data) return false
       const ops = getOperationsTotal(data)
       if (ops > 0) return true
-      if (ops > 0 && data.total_base_hours > 0) return true
 
       if (selectedStatsType.value === 'total') {
-        if (data.total_earned_hours) return true
-        if (data.total_earned_cold) return true
-        if (getMotivationTotal(data) > 0) return true
-        if (data.total_earned_for_non_production) return true
-        if (data.total_overtime) return true
+        if (data.total_earned_hours || data.total_earned_cold || getMotivationTotal(data) > 0 || data.total_earned_for_non_production || data.total_overtime) return true
         if (periodOneProductivity.value !== null && periodTwoProductivity.value !== null) return true
         if (monthBestDay.value) return true
       } else if (selectedStatsType.value === 'period1') {
@@ -1297,9 +1184,7 @@ export default {
     }
     const getYearMotivationTotal = (yearObj) => {
       if (!yearObj) return 0
-      return (yearObj.total_earned_collect || 0) +
-             (yearObj.total_earned_replenishment || 0) +
-             (yearObj.total_earned_placement || 0)
+      return (yearObj.total_earned_collect || 0) + (yearObj.total_earned_replenishment || 0) + (yearObj.total_earned_placement || 0)
     }
     const hasShiftCurrencyData = (shift) => {
       if (!shift?.valute) return false
@@ -1395,10 +1280,7 @@ export default {
 
     const hasPeriodData = (period) => {
       if (!period) return false
-      return period.total_earned > 0 ||
-             period.total_base_hours > 0 ||
-             period.total_earned_hours > 0 ||
-             getMotivationTotal(period) > 0
+      return period.total_earned > 0 || period.total_base_hours > 0 || period.total_earned_hours > 0 || getMotivationTotal(period) > 0
     }
 
     const hasCurrencyData = (period) => {
@@ -1414,19 +1296,22 @@ export default {
       const icon = document.createElement('i')
       icon.className = `fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'}`
       const textSpan = document.createElement('span')
-      textSpan.textContent = message
+      textSpan.textContent = String(message)
       content.appendChild(icon)
       content.appendChild(textSpan)
       notification.appendChild(content)
       notification.style.cssText = `position: fixed; top: 20px; right: 20px; z-index: 10000; animation: slideIn 0.3s ease; cursor: pointer;`
       document.body.appendChild(notification)
-      setTimeout(() => {
+
+      const timer = setTimeout(() => {
         notification.style.animation = 'slideOut 0.3s ease'
         setTimeout(() => {
           if (document.body.contains(notification)) document.body.removeChild(notification)
         }, 300)
       }, 4000)
+
       notification.onclick = () => {
+        clearTimeout(timer)
         notification.style.animation = 'slideOut 0.3s ease'
         setTimeout(() => {
           if (document.body.contains(notification)) document.body.removeChild(notification)
@@ -1435,13 +1320,9 @@ export default {
     }
 
     const handleApiError = (error, defaultMessage = 'Произошла ошибка') => {
-      console.error('API Error:', error)
       if (!error.response) {
-        if (error.code === 'ECONNABORTED') {
-          showNotification('Превышено время ожидания ответа от сервера', 'error')
-        } else {
-          showNotification('Ошибка сети. Проверьте подключение к интернету', 'error')
-        }
+        if (error.code === 'ECONNABORTED') showNotification('Превышено время ожидания ответа от сервера', 'error')
+        else showNotification('Ошибка сети. Проверьте подключение к интернету', 'error')
         return
       }
       if (error.response.status === 401 || error.response.status === 403) {
@@ -1471,7 +1352,6 @@ export default {
       }
     }
 
-    // --- ЗАГРУЗКА ДАННЫХ ---
     const loadShifts = async () => {
       try {
         const month = currentDate.value.getMonth() + 1
@@ -1500,19 +1380,15 @@ export default {
       try {
         const response = await apiService.getTimesheetSettings()
         settings.value = {
-          price_time: response.price_time || 0,
-          price_overtime: response.price_overtime || 0,
-          price_cold: response.price_cold || 0,
-          price_collect: response.price_collect || 0,
-          price_replenishment: response.price_replenishment || 0,
-          price_placement: response.price_placement || 0,
+          price_time: response.price_time || 0, price_overtime: response.price_overtime || 0,
+          price_cold: response.price_cold || 0, price_collect: response.price_collect || 0,
+          price_replenishment: response.price_replenishment || 0, price_placement: response.price_placement || 0,
           price_non_productive_work: response.price_non_productive_work || 0
         }
         hasSettings.value = true
       } catch (error) {
-        if (error.response?.status === 404) {
-          hasSettings.value = false
-        } else {
+        if (error.response?.status === 404) hasSettings.value = false
+        else {
           handleApiError(error, 'Не удалось загрузить настройки')
           hasSettings.value = false
         }
@@ -1525,18 +1401,12 @@ export default {
         const goal = await apiService.getGoalCurrent(monthStr)
         currentGoal.value = goal
       } catch (error) {
-        if (error.response?.status !== 404) {
-          console.error('Ошибка загрузки цели:', error)
-        }
+        if (error.response?.status !== 404) console.error('Ошибка загрузки цели')
         currentGoal.value = null
       }
     }
 
-    const calendarRows = computed(() => {
-      const year = currentDate.value.getFullYear()
-      const month = currentDate.value.getMonth()
-      return getWeeksInMonth(year, month)
-    })
+    const calendarRows = computed(() => getWeeksInMonth(currentDate.value.getFullYear(), currentDate.value.getMonth()))
 
     const calendarDays = computed(() => {
       const year = currentDate.value.getFullYear()
@@ -1549,63 +1419,45 @@ export default {
       const daysInMonth = new Date(year, month + 1, 0).getDate()
       const days = []
       const daysInPrevMonth = new Date(year, month, 0).getDate()
+
       for (let i = startingDayOfWeek - 1; i > 0; i--) {
         const date = daysInPrevMonth - i + 1
         const fullDate = new Date(year, month - 1, date)
-        days.push({
-          dayNumber: date, fullDate, isCurrentMonth: false,
-          isWeekend: isWeekendDay(fullDate), isToday: false,
-          hasShift: false, isVacation: false, isSick: false
-        })
+        days.push({ dayNumber: date, fullDate, isCurrentMonth: false, isWeekend: isWeekendDay(fullDate), isToday: false, hasShift: false, isVacation: false, isSick: false })
       }
+
       const today = new Date()
       today.setHours(0, 0, 0, 0)
+
       for (let i = 1; i <= daysInMonth; i++) {
         const fullDate = new Date(year, month, i)
         const yearStr = fullDate.getFullYear()
         const monthStr = String(fullDate.getMonth() + 1).padStart(2, '0')
         const dayStr = String(fullDate.getDate()).padStart(2, '0')
         const dateStr = `${yearStr}-${monthStr}-${dayStr}`
-        const shift = shifts.value.find(s => {
-          const shiftDate = s.date ? s.date.split(' ')[0] : ''
-          return shiftDate === dateStr
-        })
-        const isVacation = shift && shift.earned === -1
-        const isSick = shift && shift.earned === -2
-        const hasShift = !!shift && shift.earned > 0
+        const shift = shifts.value.find(s => (s.date ? s.date.split(' ')[0] : '') === dateStr)
         days.push({
-          dayNumber: i, fullDate, isCurrentMonth: true,
-          isWeekend: isWeekendDay(fullDate),
+          dayNumber: i, fullDate, isCurrentMonth: true, isWeekend: isWeekendDay(fullDate),
           isToday: fullDate.toDateString() === today.toDateString(),
-          hasShift, isVacation, isSick, dateStr,
-          day_id: shift?.day_id, earned: shift?.earned || 0,
-          base_hours: shift?.base_hours || 0,
-          count_operations: getOperationsTotal(shift)
+          hasShift: !!shift && shift.earned > 0, isVacation: shift && shift.earned === -1, isSick: shift && shift.earned === -2,
+          dateStr, day_id: shift?.day_id, earned: shift?.earned || 0, base_hours: shift?.base_hours || 0, count_operations: getOperationsTotal(shift)
         })
       }
+
       const remainingCells = totalCells - days.length
       for (let i = 1; i <= remainingCells; i++) {
         const fullDate = new Date(year, month + 1, i)
-        days.push({
-          dayNumber: i, fullDate, isCurrentMonth: false,
-          isWeekend: isWeekendDay(fullDate), isToday: false,
-          hasShift: false, isVacation: false, isSick: false
-        })
+        days.push({ dayNumber: i, fullDate, isCurrentMonth: false, isWeekend: isWeekendDay(fullDate), isToday: false, hasShift: false, isVacation: false, isSick: false })
       }
       return days
     })
 
-    const selectionCalendarRows = computed(() => {
-      const year = selectionDate.value.getFullYear()
-      const month = selectionDate.value.getMonth()
-      return getWeeksInMonth(year, month)
-    })
+    const selectionCalendarRows = computed(() => getWeeksInMonth(selectionDate.value.getFullYear(), selectionDate.value.getMonth()))
 
     const selectionDates = computed(() => {
       const year = selectionDate.value.getFullYear()
       const month = selectionDate.value.getMonth()
-      const weeksCount = selectionCalendarRows.value
-      const totalCells = weeksCount * 7
+      const totalCells = selectionCalendarRows.value * 7
       const firstDayOfMonth = new Date(year, month, 1)
       let startingDayOfWeek = firstDayOfMonth.getDay()
       startingDayOfWeek = startingDayOfWeek === 0 ? 7 : startingDayOfWeek
@@ -1613,23 +1465,18 @@ export default {
       const daysInPrevMonth = new Date(year, month, 0).getDate()
       const dates = []
       const currentShifts = shifts.value
+
       const makeSelectionDate = (dayNum, fullDateObj, isCurrentMonthFlag) => {
-        const y = fullDateObj.getFullYear()
-        const m = String(fullDateObj.getMonth() + 1).padStart(2, '0')
-        const d = String(fullDateObj.getDate()).padStart(2, '0')
-        const ds = `${y}-${m}-${d}`
+        const ds = `${fullDateObj.getFullYear()}-${String(fullDateObj.getMonth() + 1).padStart(2, '0')}-${String(fullDateObj.getDate()).padStart(2, '0')}`
         const shift = currentShifts.find(s => (s.date ? s.date.split(' ')[0] : '') === ds)
         return {
-          dayNumber: dayNum, fullDate: ds,
-          hasShift: !!(shift && shift.earned > 0),
-          isVacation: !!(shift && shift.earned === -1),
-          isSick: !!(shift && shift.earned === -2),
-          isCurrentMonth: isCurrentMonthFlag
+          dayNumber: dayNum, fullDate: ds, hasShift: !!(shift && shift.earned > 0),
+          isVacation: !!(shift && shift.earned === -1), isSick: !!(shift && shift.earned === -2), isCurrentMonth: isCurrentMonthFlag
         }
       }
+
       for (let i = startingDayOfWeek - 1; i > 0; i--) {
-        const date = daysInPrevMonth - i + 1
-        dates.push(makeSelectionDate(date, new Date(year, month - 1, date), false))
+        dates.push(makeSelectionDate(daysInPrevMonth - i + 1, new Date(year, month - 1, daysInPrevMonth - i + 1), false))
       }
       for (let i = 1; i <= daysInMonth; i++) {
         dates.push(makeSelectionDate(i, new Date(year, month, i), true))
@@ -1666,23 +1513,17 @@ export default {
       selectionDate.value = new Date(selectionDate.value.getFullYear(), selectionDate.value.getMonth() + 1, 1)
       manyShiftsData.value.selectedDates = []
     }
-    const toggleCurrency = (section) => { openCurrency.value[section] = !openCurrency.value[section] }
     const toggleShiftCurrency = () => { showShiftCurrency.value = !showShiftCurrency.value }
     const toggleYearCurrency = () => { showYearCurrency.value = !showYearCurrency.value }
 
     const isDateSelected = (date) => manyShiftsData.value.selectedDates.includes(date)
     const toggleDateSelection = (date) => {
       const index = manyShiftsData.value.selectedDates.indexOf(date)
-      if (index === -1) {
-        manyShiftsData.value.selectedDates.push(date)
-      } else {
-        manyShiftsData.value.selectedDates.splice(index, 1)
-      }
+      if (index === -1) manyShiftsData.value.selectedDates.push(date)
+      else manyShiftsData.value.selectedDates.splice(index, 1)
     }
     const selectAllDatesInMonth = () => {
-      manyShiftsData.value.selectedDates = selectionDates.value
-        .filter(d => d.isCurrentMonth && !d.hasShift && !d.isVacation && !d.isSick)
-        .map(d => d.fullDate)
+      manyShiftsData.value.selectedDates = selectionDates.value.filter(d => d.isCurrentMonth && !d.hasShift && !d.isVacation && !d.isSick).map(d => d.fullDate)
     }
     const clearAllDates = () => { manyShiftsData.value.selectedDates = [] }
 
@@ -1700,7 +1541,6 @@ export default {
           shiftDetails.value = await apiService.getShiftById(day.day_id)
           editHours.value = shiftDetails.value.base_hours
         } catch (error) {
-          console.error('Error loading shift details:', error)
           shiftDetails.value = null
         }
       } else {
@@ -1721,18 +1561,20 @@ export default {
         showNotification('Введите количество часов', 'error')
         return
       }
+      const hoursNum = Number(editHours.value)
+      if (isNaN(hoursNum) || hoursNum < 0) {
+        showNotification('Некорректное количество часов', 'error')
+        return
+      }
       const fullDate = selectedDay.value.fullDate
-      const year = fullDate.getFullYear()
-      const month = String(fullDate.getMonth() + 1).padStart(2, '0')
-      const day = String(fullDate.getDate()).padStart(2, '0')
-      const dateStr = `${year}-${month}-${day}`
+      const dateStr = `${fullDate.getFullYear()}-${String(fullDate.getMonth() + 1).padStart(2, '0')}-${String(fullDate.getDate()).padStart(2, '0')}`
       isSavingShift.value = true
       try {
         if (selectedDay.value.hasShift) {
-          await apiService.updateShift(dateStr, editHours.value)
+          await apiService.updateShift(dateStr, hoursNum)
           showNotification('Смена успешно обновлена', 'success')
         } else {
-          await apiService.createShift(dateStr, editHours.value)
+          await apiService.createShift(dateStr, hoursNum)
           showNotification('Смена успешно создана', 'success')
         }
         closeShiftModal()
@@ -1773,10 +1615,8 @@ export default {
     }
 
     const isSaveMotivationDisabled = computed(() => {
-      if (motivationData.value.type_operations === 'non_productive') {
-        return !motivationData.value.hours
-      }
-      return !motivationData.value.count_operations
+      if (motivationData.value.type_operations === 'non_productive') return !motivationData.value.hours || motivationData.value.hours <= 0
+      return !motivationData.value.count_operations || motivationData.value.count_operations <= 0
     })
 
     const openMotivationModal = () => {
@@ -1799,18 +1639,13 @@ export default {
       isSavingMotivation.value = true
       try {
         if (motivationData.value.type_operations === 'non_productive') {
-          await apiService.addNonProductiveWork(selectedDay.value.day_id, motivationData.value.hours)
+          await apiService.addNonProductiveWork(selectedDay.value.day_id, Number(motivationData.value.hours))
           showNotification('Непроизводственные работы добавлены', 'success')
         } else {
-          await apiService.addAward(
-            selectedDay.value.day_id,
-            motivationData.value.count_operations,
-            motivationData.value.type_operations
-          )
+          await apiService.addAward(selectedDay.value.day_id, Number(motivationData.value.count_operations), motivationData.value.type_operations)
           showNotification('Мотивация успешно добавлена', 'success')
         }
-        const updatedShift = await apiService.getShiftById(selectedDay.value.day_id)
-        shiftDetails.value = updatedShift
+        shiftDetails.value = await apiService.getShiftById(selectedDay.value.day_id)
         await loadData()
         closeMotivationModal()
       } catch (error) {
@@ -1827,8 +1662,8 @@ export default {
     const closeSettingsModal = () => { showSettingsModal.value = false }
 
     const saveSettings = async () => {
-      if (!settings.value.price_time) {
-        showNotification('Цена за час обязательна для заполнения', 'error')
+      if (!settings.value.price_time || settings.value.price_time < 0) {
+        showNotification('Цена за час обязательна и должна быть положительной', 'error')
         return
       }
       isSavingSettings.value = true
@@ -1848,11 +1683,7 @@ export default {
       if (confirm('Вы уверены, что хотите удалить настройки?')) {
         try {
           await apiService.deleteTimesheetSettings()
-          settings.value = {
-            price_time: 0, price_overtime: 0, price_cold: 0,
-            price_collect: 0, price_replenishment: 0,
-            price_placement: 0, price_non_productive_work: 0
-          }
+          settings.value = { price_time: 0, price_overtime: 0, price_cold: 0, price_collect: 0, price_replenishment: 0, price_placement: 0, price_non_productive_work: 0 }
           hasSettings.value = false
           showNotification('Настройки удалены', 'success')
           closeSettingsModal()
@@ -1870,8 +1701,9 @@ export default {
     const closeAddManyModal = () => { showAddManyModal.value = false }
 
     const saveManyShifts = async () => {
-      if (!manyShiftsData.value.hours) {
-        showNotification('Введите количество часов', 'error')
+      const hoursNum = Number(manyShiftsData.value.hours)
+      if (!hoursNum || hoursNum <= 0) {
+        showNotification('Введите корректное количество часов', 'error')
         return
       }
       if (manyShiftsData.value.selectedDates.length === 0) {
@@ -1880,7 +1712,7 @@ export default {
       }
       isSavingMany.value = true
       try {
-        await apiService.addManyShifts(manyShiftsData.value.hours, manyShiftsData.value.selectedDates)
+        await apiService.addManyShifts(hoursNum, manyShiftsData.value.selectedDates)
         showNotification('Смены успешно добавлены', 'success')
         closeAddManyModal()
         await loadData()
@@ -1893,10 +1725,7 @@ export default {
 
     const openVacationModal = () => {
       const today = new Date()
-      const year = today.getFullYear()
-      const month = String(today.getMonth() + 1).padStart(2, '0')
-      const day = String(today.getDate()).padStart(2, '0')
-      vacationData.value.start_date = `${year}-${month}-${day}`
+      vacationData.value.start_date = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
       vacationData.value.number_of_days = 14
       vacationData.value.type_days = 'Отпуск'
       showVacationModal.value = true
@@ -1908,13 +1737,14 @@ export default {
         showNotification('Заполните все поля', 'error')
         return
       }
+      const daysNum = Number(vacationData.value.number_of_days)
+      if (daysNum <= 0 || daysNum > 365) {
+        showNotification('Некорректное количество дней', 'error')
+        return
+      }
       isSavingVacation.value = true
       try {
-        await apiService.addVacation({
-          start_date: vacationData.value.start_date,
-          number_of_days: vacationData.value.number_of_days,
-          type_days: vacationData.value.type_days
-        })
+        await apiService.addVacation({ start_date: vacationData.value.start_date, number_of_days: daysNum, type_days: vacationData.value.type_days })
         showNotification(`${vacationData.value.type_days} успешно добавлен`, 'success')
         closeVacationModal()
         await loadData()
@@ -1934,12 +1764,7 @@ export default {
       isLoading.value = true
       hasLoadError.value = false
       try {
-        await Promise.all([
-          loadShifts(),
-          loadStatistics(),
-          loadSettings(),
-          loadGoal()
-        ])
+        await Promise.all([loadShifts(), loadStatistics(), loadSettings(), loadGoal()])
         if (!monthlyStats.value) hasLoadError.value = true
       } catch (e) {
         hasLoadError.value = true
@@ -1948,7 +1773,6 @@ export default {
       }
     }
 
-    // --- ОПЕРАЦИИ С ЦЕЛЬЮ ---
     const openGoalModal = () => {
       goalData.value.amount = currentGoal.value ? currentGoal.value.amount : null
       showGoalModal.value = true
@@ -1961,12 +1785,7 @@ export default {
       if (!goalData.value.amount || goalData.value.amount <= 0) return
       isSavingGoal.value = true
       try {
-        const payload = {
-          goal_type: 'motivation',
-          amount: goalData.value.amount,
-          category: null
-        }
-        const response = await apiService.saveGoalCurrent(payload, getMonthStr())
+        const response = await apiService.saveGoalCurrent({ goal_type: 'motivation', amount: Number(goalData.value.amount), category: null }, getMonthStr())
         currentGoal.value = response
         showNotification('Цель сохранена', 'success')
         closeGoalModal()
@@ -1990,8 +1809,10 @@ export default {
     }
 
     const formatNumber = (num) => {
-      if (!num && num !== 0) return '0'
-      return num.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+      if (num === null || num === undefined) return '0'
+      const n = Number(num)
+      if (isNaN(n)) return '0'
+      return n.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
     }
     const formatNumberShort = (num) => {
       if (!num && num !== 0) return '0'
@@ -2005,33 +1826,14 @@ export default {
     }
     const formatDateForDisplay = (dateStr) => {
       if (!dateStr) return ''
-      const d = new Date(dateStr)
-      return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' })
+      return new Date(dateStr).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' })
     }
-    const getProductivity = (operations, hours) => {
-      if (!operations || !hours || hours === 0) return '0'
-      return (operations / hours).toFixed(2)
-    }
-    const getColdPercent = (coldEarned, totalEarned) => {
-      if (!coldEarned || !totalEarned || totalEarned === 0) return '0'
-      return ((coldEarned / totalEarned) * 100).toFixed(1)
-    }
-    const getHoursPercent = (hoursEarned, totalEarned) => {
-      if (!hoursEarned || !totalEarned || totalEarned === 0) return '0'
-      return ((hoursEarned / totalEarned) * 100).toFixed(1)
-    }
-    const getNonProductivePercent = (nonProductiveEarned, totalEarned) => {
-      if (!nonProductiveEarned || !totalEarned || totalEarned === 0) return '0'
-      return ((nonProductiveEarned / totalEarned) * 100).toFixed(1)
-    }
-    const getAwardPercent = (award, totalEarned) => {
-      if (!award || !totalEarned || totalEarned === 0) return '0'
-      return ((award / totalEarned) * 100).toFixed(1)
-    }
-    const getOvertimePercent = (overtimeEarned, totalEarned) => {
-      if (!overtimeEarned || !totalEarned || totalEarned === 0) return '0'
-      return ((overtimeEarned / totalEarned) * 100).toFixed(1)
-    }
+    const getProductivity = (operations, hours) => (!operations || !hours || hours === 0) ? '0' : (operations / hours).toFixed(2)
+    const getColdPercent = (coldEarned, totalEarned) => (!coldEarned || !totalEarned || totalEarned === 0) ? '0' : ((coldEarned / totalEarned) * 100).toFixed(1)
+    const getHoursPercent = (hoursEarned, totalEarned) => (!hoursEarned || !totalEarned || totalEarned === 0) ? '0' : ((hoursEarned / totalEarned) * 100).toFixed(1)
+    const getNonProductivePercent = (nonProductiveEarned, totalEarned) => (!nonProductiveEarned || !totalEarned || totalEarned === 0) ? '0' : ((nonProductiveEarned / totalEarned) * 100).toFixed(1)
+    const getAwardPercent = (award, totalEarned) => (!award || !totalEarned || totalEarned === 0) ? '0' : ((award / totalEarned) * 100).toFixed(1)
+    const getOvertimePercent = (overtimeEarned, totalEarned) => (!overtimeEarned || !totalEarned || totalEarned === 0) ? '0' : ((overtimeEarned / totalEarned) * 100).toFixed(1)
 
     const generateAvailableYears = () => {
       const currentYear = new Date().getFullYear()
@@ -2042,10 +1844,8 @@ export default {
 
     const loadYearStatisticsForYear = async (year) => {
       try {
-        const response = await apiService.getYearlyStatistics(year)
-        yearStats.value = response
+        yearStats.value = await apiService.getYearlyStatistics(year)
       } catch (error) {
-        console.error('Error loading year statistics:', error)
         yearStats.value = null
         if (error.response?.status === 404) return
         handleApiError(error, 'Ошибка при загрузке годовой статистики')
@@ -2091,356 +1891,102 @@ export default {
     })
 
     return {
-      currentDate, shifts, monthlyStats, yearStats, yearStatsYear, settings, hasSettings,
+      currentDate, shifts, monthlyStats, yearStats, settings, hasSettings,
       isLoading, hasLoadError, isSavingShift, isSavingMotivation, isSavingSettings,
-      isSavingVacation, isSavingMany,
+      isSavingVacation, isSavingMany, isSavingGoal,
       showShiftModal, showSettingsModal, showAddManyModal, showYearStatsModal,
-      showVacationModal, showMotivationModal,
-      showStatsModal, selectedStatsType, showStatsCurrency, openStatsAnalytics, hasAnalyticsContent,
+      showVacationModal, showMotivationModal, showStatsModal, showGoalModal, showHeaderPanel,
+      selectedStatsType, showStatsCurrency, openStatsAnalytics, hasAnalyticsContent,
       motivationData, selectedDay, shiftDetails, editHours,
-      showShiftCurrency, showYearCurrency,
-      openDaySections, openSettingsSections,
-      manyShiftsData, selectionDate, weekDays,
-      calendarDays, calendarRows, selectionDates, selectionCalendarRows,
+      showShiftCurrency, showYearCurrency, openDaySections, openSettingsSections,
+      manyShiftsData, selectionDate, weekDays, calendarDays, calendarRows, selectionDates, selectionCalendarRows,
       selectionMonthName, selectionYear, currentMonthName, currentYear,
       previousMonth, nextMonth, goToToday, prevSelectionMonth, nextSelectionMonth,
-      toggleCurrency, toggleShiftCurrency, toggleYearCurrency,
-      toggleDaySection, toggleSettingsSection,
+      toggleShiftCurrency, toggleYearCurrency, toggleDaySection, toggleSettingsSection,
       isDateSelected, toggleDateSelection, selectAllDatesInMonth, clearAllDates,
       openShiftModal, closeShiftModal, saveShift, deleteShift, deleteVacationOrSick,
       openMotivationModal, closeMotivationModal, saveMotivation, isSaveMotivationDisabled,
       openSettingsModal, closeSettingsModal, saveSettings, deleteSettings,
       openAddManyModal, closeAddManyModal, saveManyShifts,
       openVacationModal, closeVacationModal, saveVacation,
-      openYearStatsModal, closeYearStatsModal,
-      openStatsModal, closeStatsModal, statsModalData, statsModalTitle,
+      openYearStatsModal, closeYearStatsModal, openStatsModal, closeStatsModal, statsModalData, statsModalTitle,
       formatNumber, formatNumberShort, formatDateShort, formatDateForDisplay,
       hasPeriodData, hasCurrencyData, hasShiftCurrencyData,
       selectedYear, availableYears, prevYear, nextYear, onYearChange,
       getProductivity, getColdPercent, getHoursPercent, getNonProductivePercent,
-      getAwardPercent, getOvertimePercent,
-      getMotivationTotal, getOperationsTotal, getYearMotivationTotal,
-      periodOneBestDay, periodTwoBestDay, monthBestDay,
-      periodOneProductivity, periodTwoProductivity,
-      productivityChangePercent, productivityChangeSymbol, productivityChangeClass,
-      vacationData,
-      // --- Цели ---
-      currentGoal, showGoalModal, isSavingGoal, goalData,
-      goalCurrentAmount, goalProgressPercent, isGoalAchieved, goalProgressClass, goalForecastInfo,
-      openGoalModal, closeGoalModal, saveGoal, deleteGoal, isFutureDay, getMonthStr,
-      // --- Свайп ---
-      swipeAreaRef, swipeTrackStyle,
+      getAwardPercent, getOvertimePercent, getMotivationTotal, getOperationsTotal, getYearMotivationTotal,
+      periodOneBestDay, periodTwoBestDay, monthBestDay, periodOneProductivity, periodTwoProductivity,
+      productivityChangePercent, productivityChangeSymbol, productivityChangeClass, vacationData,
+      currentGoal, goalData, goalCurrentAmount, goalProgressPercent, isGoalAchieved, goalProgressClass, goalForecastInfo,
+      openGoalModal, closeGoalModal, saveGoal, deleteGoal, isFutureDay, swipeAreaRef, swipeTrackStyle,
       onCalendarTouchStart, onCalendarTouchMove, onCalendarTouchEnd, onCalendarTouchCancel,
-      // --- Подсказка свайпа ---
-      showSwipeHint, dismissSwipeHint,
-      // --- Индикатор месяцев ---
-      currentMonthNumber, monthNames, jumpToMonth
+      showSwipeHint, dismissSwipeHint, currentMonthNumber, monthNames, jumpToMonth
     }
   }
 }
 </script>
 
 <style scoped>
-:root {
-  --radius: 8px;
-}
+:root { --radius: 8px; }
 
-/* ================================================================
-   СВАЙП-ЗОНА КАЛЕНДАРЯ
-   ================================================================ */
-.calendar-swipe-area {
-  position: relative;
-  touch-action: pan-y;
-  -webkit-tap-highlight-color: transparent;
-  overflow-x: clip;
-  overflow-y: visible;
-  margin-bottom: 0.5rem;
-}
+.toggle-panel-btn { background: var(--white); color: var(--primary-color); border: 1px solid var(--light-color); padding: 0.5rem 1rem; border-radius: var(--radius); font-weight: 500; transition: all 0.2s; display: inline-flex; align-items: center; gap: 0.5rem; }
+.toggle-panel-btn:hover, .toggle-panel-btn.is-active { background: var(--light-color); }
+.collapsible-panel { background: var(--white); border: 1px solid var(--light-color); border-radius: var(--radius); padding: 1rem; margin-bottom: 1.5rem; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 1rem; }
+.panel-actions-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem; }
+.panel-actions-grid .btn { width: 100%; justify-content: center; padding: 0.75rem 1rem; white-space: normal; text-align: center; }
+.panel-divider { height: 1px; background: var(--light-color); margin: 0.25rem 0; }
+.panel-goal { width: 100%; }
 
-.swipe-track {
-  display: block;
-  will-change: transform, opacity;
-  /* Защита от горизонтального «выпадения» при крайних состояниях */
-  max-width: 100%;
-}
+.slide-fade-enter-active, .slide-fade-leave-active { transition: all 0.3s ease; }
+.slide-fade-enter-from, .slide-fade-leave-to { opacity: 0; transform: translateY(-15px); }
 
-/* Фолбэк для браузеров без overflow-x: clip */
-@supports not (overflow-x: clip) {
-  .calendar-swipe-area {
-    overflow: hidden;
-  }
-}
+.calendar-swipe-area { position: relative; touch-action: pan-y; -webkit-tap-highlight-color: transparent; overflow-x: clip; overflow-y: visible; margin-bottom: 0.5rem; }
+.swipe-track { display: block; will-change: transform, opacity; max-width: 100%; }
+@supports not (overflow-x: clip) { .calendar-swipe-area { overflow: hidden; } }
 
-/* ================================================================
-   ПОДСКАЗКА СВАЙПА
-   ================================================================ */
-.swipe-hint {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.65rem 0.85rem;
-  margin-bottom: 0.75rem;
-  background: linear-gradient(135deg, rgba(59, 130, 246, 0.12), rgba(16, 185, 129, 0.12));
-  border: 1px solid rgba(59, 130, 246, 0.25);
-  border-radius: var(--radius);
-  color: var(--dark-color);
-  font-size: 0.82rem;
-  font-weight: 500;
-  animation: hintAppear 0.35s ease-out;
-  position: relative;
-}
+.swipe-hint { display: flex; align-items: center; gap: 0.6rem; padding: 0.65rem 0.85rem; margin-bottom: 0.75rem; background: linear-gradient(135deg, rgba(59, 130, 246, 0.12), rgba(16, 185, 129, 0.12)); border: 1px solid rgba(59, 130, 246, 0.25); border-radius: var(--radius); color: var(--dark-color); font-size: 0.82rem; font-weight: 500; animation: hintAppear 0.35s ease-out; position: relative; }
+.swipe-hint > i { color: #3b82f6; font-size: 1rem; flex-shrink: 0; animation: hintPulse 2s ease-in-out infinite; }
+.swipe-hint > span { flex: 1; min-width: 0; }
+.swipe-hint-close { background: transparent; border: none; color: var(--gray-color); cursor: pointer; font-size: 0.85rem; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; border-radius: 50%; flex-shrink: 0; min-height: auto; min-width: auto; padding: 0; transition: background 0.2s; }
+.swipe-hint-close:hover { background: rgba(0, 0, 0, 0.06); }
+@keyframes hintAppear { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes hintPulse { 0%, 100% { transform: scale(1); opacity: 0.85; } 50% { transform: scale(1.15); opacity: 1; } }
 
-.swipe-hint > i {
-  color: #3b82f6;
-  font-size: 1rem;
-  flex-shrink: 0;
-  animation: hintPulse 2s ease-in-out infinite;
-}
+.month-indicator { display: flex; justify-content: center; align-items: center; gap: 6px; margin: 0.5rem 0 1.25rem; flex-wrap: wrap; padding: 0.35rem 0; }
+.month-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--light-color, #e2e8f0); border: none; padding: 0; margin: 0; cursor: pointer; transition: transform 0.2s, background 0.2s, box-shadow 0.2s; min-width: 0; min-height: 0; flex-shrink: 0; position: relative; }
+.month-dot:hover { transform: scale(1.35); background: #94a3b8; }
+.month-dot.active { background: #3b82f6; transform: scale(1.35); box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.28); }
+.month-dot::before { content: ''; position: absolute; inset: -8px; border-radius: 50%; }
 
-.swipe-hint > span {
-  flex: 1;
-  min-width: 0;
-}
-
-.swipe-hint-close {
-  background: transparent;
-  border: none;
-  color: var(--gray-color);
-  cursor: pointer;
-  font-size: 0.85rem;
-  width: 26px;
-  height: 26px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  flex-shrink: 0;
-  min-height: auto;
-  min-width: auto;
-  padding: 0;
-  transition: background 0.2s;
-}
-
-.swipe-hint-close:hover {
-  background: rgba(0, 0, 0, 0.06);
-}
-
-@keyframes hintAppear {
-  from { opacity: 0; transform: translateY(-6px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes hintPulse {
-  0%, 100% { transform: scale(1); opacity: 0.85; }
-  50%      { transform: scale(1.15); opacity: 1; }
-}
-
-/* ================================================================
-   ИНДИКАТОР МЕСЯЦЕВ
-   ================================================================ */
-.month-indicator {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 6px;
-  margin: 0.5rem 0 1.25rem;
-  flex-wrap: wrap;
-  padding: 0.35rem 0;
-}
-
-.month-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--light-color, #e2e8f0);
-  border: none;
-  padding: 0;
-  margin: 0;
-  cursor: pointer;
-  transition: transform 0.2s, background 0.2s, box-shadow 0.2s;
-  min-width: 0;
-  min-height: 0;
-  flex-shrink: 0;
-}
-
-.month-dot:hover {
-  transform: scale(1.35);
-  background: #94a3b8;
-}
-
-.month-dot.active {
-  background: #3b82f6;
-  transform: scale(1.35);
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.28);
-}
-
-/* Увеличенная кликабельная зона (визуально остаётся точкой) */
-.month-dot::before {
-  content: '';
-  position: absolute;
-  inset: -8px;
-  border-radius: 50%;
-}
-
-.month-dot {
-  position: relative;
-}
-
-/* На очень маленьких экранах уменьшаем зазор */
-@media (max-width: 360px) {
-  .month-indicator { gap: 4px; }
-  .month-dot { width: 7px; height: 7px; }
-}
-
-/* ================================================================
-   КАЛЕНДАРЬ: сетка
-   ================================================================ */
-.weekdays {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 0.5rem;
-  margin-bottom: 0.5rem;
-}
-
-.weekday {
-  text-align: center;
-  padding: 0.75rem;
-  font-weight: 600;
-  background: var(--light-color);
-  border-radius: var(--radius);
-  color: var(--dark-color);
-}
-
-.weekday.weekend {
-  background: rgba(239, 68, 68, 0.15);
-  color: var(--danger-color);
-}
-
-.calendar-grid {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 0.5rem;
-  /* margin-bottom переехал на .calendar-swipe-area */
-}
-
-.calendar-day {
-  border-radius: var(--radius);
-  padding: 0.5rem;
-  min-height: 80px;
-  cursor: pointer;
-  transition: all 0.3s;
-  border: 1px solid var(--light-color);
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  background: var(--white);
-  color: var(--dark-color);
-}
-
-.calendar-day:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow);
-}
-
-.calendar-day.other-month {
-  opacity: 0;
-  background: transparent;
-  border: 1px solid transparent;
-  cursor: default;
-  pointer-events: none;
-}
-
+.weekdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.5rem; margin-bottom: 0.5rem; }
+.weekday { text-align: center; padding: 0.75rem; font-weight: 600; background: var(--light-color); border-radius: var(--radius); color: var(--dark-color); }
+.weekday.weekend { background: rgba(239, 68, 68, 0.15); color: var(--danger-color); }
+.calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.5rem; }
+.calendar-day { border-radius: var(--radius); padding: 0.5rem; min-height: 80px; cursor: pointer; transition: all 0.3s; border: 1px solid var(--light-color); position: relative; display: flex; flex-direction: column; justify-content: space-between; background: var(--white); color: var(--dark-color); }
+.calendar-day:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.calendar-day.other-month { opacity: 0; background: transparent; border: 1px solid transparent; cursor: default; pointer-events: none; }
 .calendar-day.other-month .day-number { visibility: hidden; }
-
-.calendar-day.weekend-day {
-  background: rgba(239, 68, 68, 0.1);
-  border-color: rgba(239, 68, 68, 0.2);
-  color: var(--danger-color);
-}
-
+.calendar-day.weekend-day { background: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.2); color: var(--danger-color); }
 .calendar-day.weekend-with-shift { background: #8B0000; color: white; }
-.calendar-day.has-shift {
-  background: linear-gradient(135deg, #3b82f6 0%, #000080 100%);
-  color: white;
-  box-shadow: 0 2px 8px rgba(59,130,246,0.3);
-}
-.calendar-day.vacation-day {
-  background: linear-gradient(135deg, #fcd34d 0%, #f59e0b 100%);
-  color: #1e293b;
-  border-color: #f59e0b;
-}
-.calendar-day.sick-day {
-  background: linear-gradient(135deg, #fca5a5 0%, #ef4444 100%);
-  color: white;
-  border-color: #ef4444;
-}
-.calendar-day.today {
-  border: 2px solid #f59e0b;
-  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.3);
-}
-
+.calendar-day.has-shift { background: linear-gradient(135deg, #3b82f6 0%, #000080 100%); color: white; box-shadow: 0 2px 8px rgba(59,130,246,0.3); }
+.calendar-day.vacation-day { background: linear-gradient(135deg, #fcd34d 0%, #f59e0b 100%); color: #1e293b; border-color: #f59e0b; }
+.calendar-day.sick-day { background: linear-gradient(135deg, #fca5a5 0%, #ef4444 100%); color: white; border-color: #ef4444; }
+.calendar-day.today { border: 2px solid #f59e0b; box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.3); }
 .day-number { font-weight: 700; font-size: 1.125rem; margin-bottom: 0.25rem; }
 .day-earned { font-size: 0.75rem; font-weight: 500; text-align: right; margin-top: auto; }
-.day-status {
-  font-size: 0.6rem; font-weight: 600; text-align: right; margin-top: auto;
-  display: flex; align-items: center; justify-content: flex-end; gap: 0.25rem;
-}
+.day-status { font-size: 0.6rem; font-weight: 600; text-align: right; margin-top: auto; display: flex; align-items: center; justify-content: flex-end; gap: 0.25rem; }
 .vacation-status { color: #92400e; }
 .sick-status { color: #7f1d1d; }
 .day-empty { text-align: right; color: var(--gray-color); margin-top: auto; }
 
-/* ================================================================
-   КАРТОЧКИ СТАТИСТИКИ
-   ================================================================ */
 .month-statistics { margin-top: 1rem; margin-bottom: 2rem; }
-
-.modern-stats-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 0.75rem;
-}
-
-@media (min-width: 600px) and (max-width: 1023px) {
-  .modern-stats-grid { grid-template-columns: repeat(2, 1fr); gap: 1rem; }
-  .modern-stat-card.total-card { grid-column: span 2; }
-  .modern-stat-inner { padding: 0.85rem; }
-  .modern-title { font-size: 0.85rem; }
-  .modern-amount { font-size: 1.1rem; }
-  .modern-sub { display: none; }
-}
-
-@media (min-width: 1024px) {
-  .modern-stats-grid { grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
-  .modern-stat-card.total-card { grid-column: auto; }
-}
-
-.modern-stat-card {
-  border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-  cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-  overflow: hidden;
-}
+.modern-stats-grid { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
+.modern-stat-card { border-radius: 12px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05); cursor: pointer; transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); overflow: hidden; }
 .modern-stat-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12); }
-
-.modern-stat-inner {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 1rem 1.25rem; color: white; gap: 0.75rem;
-}
-@media (max-width: 599px) { .modern-stat-inner { padding: 0.85rem 1rem; } }
-
+.modern-stat-inner { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.25rem; color: white; gap: 0.75rem; }
 .bg-green { background: linear-gradient(135deg, #10b981 0%, #047857 100%); }
-.bg-blue  { background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); }
-
-.modern-icon {
-  width: 40px; height: 40px;
-  background: rgba(255, 255, 255, 0.2);
-  border-radius: 10px; display: flex; align-items: center; justify-content: center;
-  font-size: 1.1rem; flex-shrink: 0;
-}
-@media (max-width: 360px) { .modern-icon { display: none; } }
-
+.bg-blue { background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); }
+.modern-icon { width: 40px; height: 40px; background: rgba(255, 255, 255, 0.2); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
 .modern-text { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .modern-title { font-size: 0.9rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .modern-sub { font-size: 0.75rem; opacity: 0.7; font-weight: 400; }
@@ -2448,60 +1994,25 @@ export default {
 .modern-arrow { font-size: 0.8rem; opacity: 0.6; flex-shrink: 0; transition: transform 0.2s; }
 .modern-stat-card:hover .modern-arrow { transform: translateX(3px); opacity: 1; }
 
-/* ================================================================
-   КОМПАКТНЫЙ ТУЛБАР
-   ================================================================ */
 .header-tools { display: flex; gap: 0.4rem; align-items: center; }
-
-.btn-compact {
-  padding: 0.4rem 0.6rem; font-size: 0.75rem; font-weight: 500;
-  min-height: 36px; border: none; border-radius: var(--radius);
-  cursor: pointer; color: white; display: inline-flex; align-items: center;
-  gap: 0.3rem; transition: all 0.2s;
-}
+.btn-compact { padding: 0.4rem 0.6rem; font-size: 0.75rem; font-weight: 500; min-height: 36px; border: none; border-radius: var(--radius); cursor: pointer; color: white; display: inline-flex; align-items: center; gap: 0.3rem; transition: all 0.2s; }
 .btn-compact.btn-success { background: #10b981; }
 .btn-compact.btn-success:hover { background: #059669; }
 .btn-compact.btn-warning { background: #f59e0b; }
 .btn-compact.btn-warning:hover { background: #d97706; }
-
-.compact-toolbar {
-  flex-shrink: 0; padding: 0.6rem 1rem; background: var(--white);
-  border-bottom: 1px solid var(--light-color);
-  display: flex; flex-direction: column; gap: 0.5rem;
-}
+.compact-toolbar { flex-shrink: 0; padding: 0.6rem 1rem; background: var(--white); border-bottom: 1px solid var(--light-color); display: flex; flex-direction: column; gap: 0.5rem; }
 .toolbar-row { display: flex; align-items: center; gap: 0.5rem; }
 .toolbar-row label { font-size: 0.85rem; font-weight: 500; color: var(--dark-color); white-space: nowrap; }
 .toolbar-input { flex: 1; max-width: 120px; }
 .toolbar-month { justify-content: center; }
 
-/* ================================================================
-   КАЛЕНДАРЬ ВЫБОРА (Group Add)
-   ================================================================ */
-.selection-calendar {
-  background: var(--white); border-radius: var(--radius); padding: 0.5rem;
-  border: 1px solid var(--light-color); width: 100%; box-sizing: border-box;
-}
-.selection-weekdays {
-  display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
-  margin-bottom: 0.5rem; width: 100%;
-}
-.selection-weekday {
-  text-align: center; padding: 0.5rem 0; font-size: 0.75rem; font-weight: 600;
-  background: var(--light-color); border-radius: var(--radius); color: var(--dark-color);
-}
-.selection-grid {
-  display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; width: 100%;
-}
-.selection-day {
-  position: relative; aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center;
-  border: 1px solid var(--light-color); border-radius: var(--radius); cursor: pointer;
-  transition: all 0.2s; font-size: 0.875rem; background: var(--white);
-  color: var(--dark-color); padding: 0; width: 100%;
-}
+.selection-calendar { background: var(--white); border-radius: var(--radius); padding: 0.5rem; border: 1px solid var(--light-color); width: 100%; box-sizing: border-box; }
+.selection-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 0.5rem; width: 100%; }
+.selection-weekday { text-align: center; padding: 0.5rem 0; font-size: 0.75rem; font-weight: 600; background: var(--light-color); border-radius: var(--radius); color: var(--dark-color); }
+.selection-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; width: 100%; }
+.selection-day { position: relative; aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center; border: 1px solid var(--light-color); border-radius: var(--radius); cursor: pointer; transition: all 0.2s; font-size: 0.875rem; background: var(--white); color: var(--dark-color); padding: 0; width: 100%; }
 .selection-day:hover { transform: scale(1.05); box-shadow: var(--shadow); }
-.selection-day.has-shift {
-  background: rgba(59, 130, 246, 0.15); border-color: rgba(59, 130, 246, 0.3); color: #3b82f6;
-}
+.selection-day.has-shift { background: rgba(59, 130, 246, 0.15); border-color: rgba(59, 130, 246, 0.3); color: #3b82f6; }
 .selection-day.selected { background: #10b981; color: white; border-color: #10b981; }
 .selection-day.other-month-date { opacity: 0.3; background: var(--light-color); }
 .selection-day.other-month-date:hover { transform: none; opacity: 0.4; }
@@ -2510,123 +2021,45 @@ export default {
 .shift-icon { position: absolute; top: 2px; right: 2px; font-size: 0.55rem; color: #3b82f6; }
 .vacation-icon { position: absolute; top: 2px; right: 2px; font-size: 0.55rem; color: #f59e0b; }
 .sick-icon { position: absolute; top: 2px; right: 2px; font-size: 0.55rem; color: #ef4444; }
-.selection-day.selected .shift-icon,
-.selection-day.selected .vacation-icon,
-.selection-day.selected .sick-icon { color: white; }
+.selection-day.selected .shift-icon, .selection-day.selected .vacation-icon, .selection-day.selected .sick-icon { color: white; }
 
-@media (max-width: 480px) { .selection-day { font-size: 0.8rem; } }
-
-/* ================================================================
-   КНОПКИ
-   ================================================================ */
 .btn-save { flex: 1; min-height: 44px; }
-.btn-icon {
-  width: 44px; height: 44px; min-width: 44px; min-height: 44px;
-  padding: 0; display: inline-flex; align-items: center; justify-content: center;
-  border-radius: var(--radius); border: none; cursor: pointer; font-size: 0.9rem;
-  transition: all 0.2s; flex-shrink: 0; color: white;
-}
-
+.btn-icon { width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--radius); border: none; cursor: pointer; font-size: 0.9rem; transition: all 0.2s; flex-shrink: 0; color: white; }
 .modal-header.total-header h3 { color: #3b82f6; }
 
-/* ================================================================
-   АККОРДЕОНЫ
-   ================================================================ */
-.accordion-item {
-  border: 1px solid var(--light-color); border-radius: var(--radius);
-  margin-bottom: 0.5rem; overflow: hidden; background: var(--white);
-}
+.accordion-item { border: 1px solid var(--light-color); border-radius: var(--radius); margin-bottom: 0.5rem; overflow: hidden; background: var(--white); }
 .stats-analytics-accordion { margin-top: 1rem; }
-.accordion-header {
-  display: flex; align-items: center; gap: 0.5rem; padding: 0.6rem 0.75rem;
-  cursor: pointer; user-select: none; background: var(--light-color);
-  min-height: 44px; transition: background 0.2s;
-}
+.accordion-header { display: flex; align-items: center; gap: 0.5rem; padding: 0.6rem 0.75rem; cursor: pointer; user-select: none; background: var(--light-color); min-height: 44px; transition: background 0.2s; }
 .accordion-header:hover { filter: brightness(0.97); }
 .accordion-icon { font-size: 1rem; flex-shrink: 0; }
-.accordion-title {
-  flex: 1; font-size: 0.85rem; font-weight: 500; color: var(--dark-color);
-  text-align: left; min-width: 0; overflow: hidden; text-overflow: ellipsis;
-}
-.accordion-value {
-  font-size: 0.85rem; font-weight: 600; color: var(--dark-color);
-  display: flex; align-items: center; gap: 0.25rem; flex-shrink: 0;
-}
+.accordion-title { flex: 1; font-size: 0.85rem; font-weight: 500; color: var(--dark-color); text-align: left; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.accordion-value { font-size: 0.85rem; font-weight: 600; color: var(--dark-color); display: flex; align-items: center; gap: 0.25rem; flex-shrink: 0; }
 .accordion-header > i { color: var(--gray-color); font-size: 0.75rem; flex-shrink: 0; transition: transform 0.2s; }
 .accordion-body { padding: 0.5rem 0.75rem; }
 .accordion-body .form-group:last-child { margin-bottom: 0; }
 
-/* ================================================================
-   ПРОСТЫЕ СТРОКИ
-   ================================================================ */
-.simple-line {
-  display: flex; justify-content: space-between; align-items: center;
-  padding: 0.6rem 0.75rem; background: var(--white);
-  border: 1px solid var(--light-color); border-radius: var(--radius);
-  margin-bottom: 0.5rem; min-height: 44px; font-size: 0.85rem;
-  color: var(--dark-color); gap: 0.5rem;
-}
+.simple-line { display: flex; justify-content: space-between; align-items: center; padding: 0.6rem 0.75rem; background: var(--white); border: 1px solid var(--light-color); border-radius: var(--radius); margin-bottom: 0.5rem; min-height: 44px; font-size: 0.85rem; color: var(--dark-color); gap: 0.5rem; }
 .simple-line-label { flex: 1; text-align: left; min-width: 0; }
 .simple-line-value { font-weight: 600; display: flex; align-items: center; gap: 0.25rem; flex-shrink: 0; }
-
-.day-summary-bar {
-  display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0.6rem 1rem;
-  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-  color: white; flex-shrink: 0; overflow-x: auto; scrollbar-width: none;
-  margin: 1rem 1.5rem 0; border-radius: 12px;
-}
+.day-summary-bar { display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0.6rem 1rem; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; flex-shrink: 0; overflow-x: auto; scrollbar-width: none; margin: 1rem 1.5rem 0; border-radius: 12px; }
 .day-summary-bar::-webkit-scrollbar { display: none; }
-.summary-chip {
-  display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.35rem 0.7rem;
-  background: rgba(255,255,255,0.2); border-radius: 20px; font-size: 0.85rem;
-  font-weight: 600; white-space: nowrap; flex-shrink: 0;
-}
+.summary-chip { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.35rem 0.7rem; background: rgba(255,255,255,0.2); border-radius: 20px; font-size: 0.85rem; font-weight: 600; white-space: nowrap; flex-shrink: 0; }
 .summary-chip-value { color: white; }
 .summary-chip-extra { font-size: 0.72rem; opacity: 0.85; font-weight: 500; }
-
-.edit-block {
-  margin-top: 0.75rem; padding: 0.75rem; background: var(--light-color); border-radius: var(--radius);
-}
+.edit-block { margin-top: 0.75rem; padding: 0.75rem; background: var(--light-color); border-radius: var(--radius); }
 .motivation-section { margin-top: 0.5rem; }
-.btn-motivation {
-  width: 100%; padding: 0.75rem;
-  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-  color: white; border: none; border-radius: var(--radius); cursor: pointer;
-  font-size: 0.9rem; font-weight: 600; transition: all 0.3s;
-  display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 44px;
-}
+.btn-motivation { width: 100%; padding: 0.75rem; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; border: none; border-radius: var(--radius); cursor: pointer; font-size: 0.9rem; font-weight: 600; transition: all 0.3s; display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 44px; }
 .btn-motivation:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(245,158,11,0.3); }
 
-/* ================================================================
-   БЕЙДЖИ ПРОЦЕНТОВ
-   ================================================================ */
-.percent-badge {
-  display: inline-block; margin-left: 0.25rem; padding: 0.1rem 0.4rem;
-  font-size: 0.7rem; font-weight: 600; background: rgba(148, 163, 184, 0.2);
-  color: var(--dark-color, #e2e8f0); border-radius: 10px; vertical-align: middle;
-}
+.percent-badge { display: inline-block; margin-left: 0.25rem; padding: 0.1rem 0.4rem; font-size: 0.7rem; font-weight: 600; background: rgba(148, 163, 184, 0.2); color: var(--dark-color, #e2e8f0); border-radius: 10px; vertical-align: middle; }
 .hours-percent-badge { background: rgba(16, 185, 129, 0.25); color: #34d399; }
 .cold-percent-badge { background: rgba(59, 130, 246, 0.25); color: #60a5fa; }
 .overtime-percent-badge { background: rgba(239, 68, 68, 0.25); color: #f87171; }
 .award-percent-badge { background: rgba(245, 158, 11, 0.25); color: #fbbf24; }
 
-/* ================================================================
-   STICKY-ТУЛБАР
-   ================================================================ */
-.sticky-toolbar {
-  flex-shrink: 0; padding: 0.5rem 1rem;
-  border-bottom: 1px solid var(--light-color); background: var(--white);
-}
+.sticky-toolbar { flex-shrink: 0; padding: 0.5rem 1rem; border-bottom: 1px solid var(--light-color); background: var(--white); }
 
-/* ================================================================
-   ОБЩИЕ СТИЛИ
-   ================================================================ */
-.btn, button:not(.btn-nav):not(.btn-month-nav):not(.btn-award):not(.modal-close):not(.btn-icon):not(.btn-compact):not(.btn-year-nav):not(.month-dot) {
-  padding: 0.6rem 1rem; border: none; border-radius: var(--radius);
-  cursor: pointer; font-size: 0.875rem; font-weight: 500; transition: all 0.3s;
-  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
-}
-
+.btn, button:not(.btn-nav):not(.btn-month-nav):not(.btn-award):not(.modal-close):not(.btn-icon):not(.btn-compact):not(.btn-year-nav):not(.month-dot) { padding: 0.6rem 1rem; border: none; border-radius: var(--radius); cursor: pointer; font-size: 0.875rem; font-weight: 500; transition: all 0.3s; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; }
 .btn-primary { background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: white; }
 .btn-primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(59,130,246,0.3); }
 .btn-secondary { background: #8B0000; color: white; }
@@ -2641,34 +2074,18 @@ export default {
 .btn-info:hover { background: #0891b2; transform: translateY(-1px); }
 .btn-vacation { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; }
 .btn-vacation:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(245,158,11,0.3); }
-
 button:disabled { opacity: 0.5; cursor: not-allowed; }
-
 .timesheets-container { padding: 0.5rem; }
 .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem; }
 .page-title { font-size: 1.5rem; color: var(--dark-color); margin: 0; }
 .header-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
-
-.month-navigation {
-  display: flex; align-items: center; justify-content: center; gap: 1rem;
-  margin-bottom: 1.25rem; flex-wrap: wrap;
-}
-.btn-nav {
-  background: var(--light-color); border: none; width: 40px; height: 40px; border-radius: 50%;
-  cursor: pointer; transition: all 0.3s; display: flex; align-items: center; justify-content: center;
-  font-size: 1rem; color: #0284c7;
-}
+.month-navigation { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
+.btn-nav { background: var(--light-color); border: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; justify-content: center; font-size: 1rem; color: #0284c7; }
 .btn-nav:hover { background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: white; transform: scale(1.05); }
 .current-month h2 { font-size: 1.25rem; text-transform: capitalize; margin: 0; color: var(--dark-color); }
-.btn-today {
-  padding: 0.5rem 1rem; background: var(--light-color); color: #0284c7;
-  border: none; border-radius: var(--radius); cursor: pointer; transition: all 0.3s;
-}
+.btn-today { padding: 0.5rem 1rem; background: var(--light-color); color: #0284c7; border: none; border-radius: var(--radius); cursor: pointer; transition: all 0.3s; }
 .btn-today:hover { background: #0284c7; color: white; }
 
-/* ================================================================
-   МОДАЛКА СТАТИСТИКИ
-   ================================================================ */
 .stat-line { display: flex; justify-content: space-between; align-items: center; padding: 0.5rem 0; border-bottom: 1px solid var(--light-color); }
 .stat-line:last-child { border-bottom: none; }
 .stat-label { font-size: 0.8rem; color: var(--gray-color); }
@@ -2679,14 +2096,11 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .stat-line.sub-line { padding-left: 1.25rem; padding-top: 0.25rem; padding-bottom: 0.25rem; border-bottom: none; }
 .stat-line.sub-line .stat-label { font-size: 0.75rem; color: #94a3b8; }
 .stat-line.sub-line .stat-number { font-size: 0.8rem; font-weight: 500; color: #cbd5e1; }
-
 .currency-list { margin-top: 0.5rem; display: flex; flex-direction: column; gap: 0.3rem; }
 .currency-line { font-size: 0.75rem; padding: 0.3rem 0.5rem; background: var(--light-color); border-radius: var(--radius); color: var(--dark-color); }
-
 .vacation-sick-details { background: rgba(245, 158, 11, 0.1); padding: 1rem; border-radius: var(--radius); margin-bottom: 1rem; }
 .vacation-sick-status { font-size: 1.1rem; font-weight: 600; display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; color: var(--dark-color); }
 .vacation-preview { padding: 0.75rem; background: rgba(16, 185, 129, 0.1); color: var(--dark-color); border-radius: var(--radius); margin-top: 0.5rem; text-align: center; }
-
 .best-day-period { margin-top: 0.75rem; padding: 0.5rem; background: rgba(16, 185, 129, 0.1); border-radius: var(--radius); border-left: 3px solid #10b981; }
 .best-day-month { margin-top: 0.75rem; padding: 0.75rem; background: rgba(16, 185, 129, 0.1); border-radius: var(--radius); border-left: 3px solid #10b981; }
 .best-day-header { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.5px; color: #059669; margin-bottom: 0.25rem; font-weight: 600; }
@@ -2694,7 +2108,6 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .best-day-date { font-weight: 600; font-size: 0.8rem; color: var(--dark-color); }
 .best-day-stats { font-size: 0.7rem; color: var(--gray-color); }
 .best-day-productivity { background: #10b981; color: white; padding: 0.2rem 0.5rem; border-radius: 20px; font-size: 0.7rem; font-weight: 600; }
-
 .dynamics-line { margin-top: 0.75rem; padding: 0.5rem; background: var(--light-color); border-radius: var(--radius); }
 .dynamics-header { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--gray-color); margin-bottom: 0.25rem; }
 .dynamics-content { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
@@ -2704,165 +2117,73 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .dynamics-change.positive { background: rgba(16, 185, 129, 0.2); color: #059669; }
 .dynamics-change.negative { background: rgba(239, 68, 68, 0.2); color: #dc2626; }
 .dynamics-change.neutral { background: var(--white); color: var(--gray-color); }
-
-.btn-month-nav {
-  background: var(--white); border: 1px solid var(--light-color); width: 40px; height: 40px;
-  border-radius: 50%; cursor: pointer; transition: all 0.3s; display: flex; align-items: center;
-  justify-content: center; color: #3b82f6; flex-shrink: 0;
-}
+.btn-month-nav { background: var(--white); border: 1px solid var(--light-color); width: 40px; height: 40px; border-radius: 50%; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; justify-content: center; color: #3b82f6; flex-shrink: 0; }
 .btn-month-nav:hover { background: #3b82f6; color: white; border-color: #3b82f6; }
 .selected-month { font-size: 0.95rem; font-weight: 600; min-width: 140px; text-align: center; text-transform: capitalize; color: var(--dark-color); }
-
 .form-group { margin-bottom: 0.75rem; }
 .form-label { display: block; margin-bottom: 0.4rem; font-weight: 500; font-size: 0.875rem; color: var(--dark-color); }
 .form-label.required:after { content: " *"; color: var(--danger-color); }
-.form-control {
-  width: 100%; padding: 0.6rem 0.75rem; border: 1px solid var(--gray-color);
-  border-radius: var(--radius); font-size: 0.9rem; transition: border-color 0.3s;
-  box-sizing: border-box; background: var(--white); color: var(--dark-color); min-height: 44px;
-}
+.form-control { width: 100%; padding: 0.6rem 0.75rem; border: 1px solid var(--gray-color); border-radius: var(--radius); font-size: 0.9rem; transition: border-color 0.3s; box-sizing: border-box; background: var(--white); color: var(--dark-color); min-height: 44px; }
 .form-control:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59,130,246,0.1); }
 
-/* Год */
 .year-selector { display: flex; align-items: center; justify-content: center; gap: 1rem; padding: 0.5rem; background: var(--light-color); border-radius: var(--radius); }
-.btn-year-nav {
-  background: var(--white); border: 1px solid var(--light-color); width: 40px; height: 40px;
-  border-radius: 50%; cursor: pointer; transition: all 0.3s; display: flex; align-items: center;
-  justify-content: center; color: #3b82f6; flex-shrink: 0;
-}
+.btn-year-nav { background: var(--white); border: 1px solid var(--light-color); width: 40px; height: 40px; border-radius: 50%; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; justify-content: center; color: #3b82f6; flex-shrink: 0; }
 .btn-year-nav:hover { background: #3b82f6; color: white; border-color: #3b82f6; }
-.year-select {
-  padding: 0.5rem 1rem; font-size: 1rem; font-weight: 600;
-  border: 1px solid var(--light-color); border-radius: var(--radius);
-  background: var(--white); color: var(--dark-color); cursor: pointer;
-  outline: none; min-width: 100px; text-align: center;
-}
+.year-select { padding: 0.5rem 1rem; font-size: 1rem; font-weight: 600; border: 1px solid var(--light-color); border-radius: var(--radius); background: var(--white); color: var(--dark-color); cursor: pointer; outline: none; min-width: 100px; text-align: center; }
 .year-select:focus { border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59,130,246,0.1); }
-
 .year-stats { padding: 0.5rem 0; }
 .stat-big-card { display: flex; align-items: center; gap: 1rem; padding: 1rem; background: var(--light-color); border-radius: var(--radius); margin-bottom: 1rem; }
 .stat-icon-large { width: 60px; height: 60px; background: var(--white); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.75rem; color: #3b82f6; flex-shrink: 0; }
 .stat-info-large { flex: 1; }
-.stat-value-large { font-size: 1.5rem; font-weight: 600; color: var(--dark-color); }
-.year-currency { margin-top: 1rem; }
-.year-motivation-block { margin-top: 1rem; padding: 0.75rem; background: rgba(245, 158, 11, 0.1); border-radius: var(--radius); border-left: 3px solid #f59e0b; }
-.year-motivation-header { font-weight: 600; font-size: 0.95rem; color: #fbbf24; margin-bottom: 0.25rem; }
+.stat-value-large { font-size: 1.5rem; font-weight: 700; color: var(--dark-color); }
 
-.no-data { text-align: center; padding: 2rem; color: var(--gray-color); }
-.no-data i { font-size: 3rem; margin-bottom: 1rem; color: var(--light-color); }
-.no-data p { margin: 0; font-size: 1rem; }
+.goal-progress-card { background: var(--white); border: 1px solid var(--light-color); border-radius: var(--radius); padding: 1.25rem; position: relative; box-shadow: var(--shadow); transition: border-color 0.3s; }
+.goal-success { border-color: #10b981; }
+.goal-warning { border-color: #f59e0b; }
+.goal-normal { border-color: var(--light-color); }
+.goal-progress-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; gap: 1rem; flex-wrap: wrap; padding-right: 40px; }
+.goal-title { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; color: var(--dark-color); }
+.goal-values { font-size: 0.9rem; color: var(--gray-color); }
+.goal-values strong { color: var(--dark-color); font-size: 1.1rem; }
+.goal-progress-bar { height: 24px; background: var(--light-color); border-radius: 999px; position: relative; overflow: hidden; margin-bottom: 1rem; }
+.goal-progress-fill { height: 100%; background: linear-gradient(90deg, #3b82f6, #10b981); border-radius: 999px; transition: width 0.4s ease; }
+.goal-success .goal-progress-fill { background: #10b981; }
+.goal-warning .goal-progress-fill { background: #f59e0b; }
+.goal-percent-badge { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font-size: 0.75rem; font-weight: 700; color: var(--dark-color); text-shadow: 0 1px 2px rgba(255,255,255,0.8); }
+.goal-forecast { display: flex; align-items: flex-start; gap: 0.5rem; font-size: 0.85rem; padding: 0.75rem; border-radius: var(--radius); margin-bottom: 0.5rem; }
+.goal-forecast.warning { background: rgba(245, 158, 11, 0.1); color: #d97706; }
+.goal-forecast.success { background: rgba(16, 185, 129, 0.1); color: #059669; }
+.goal-forecast.danger { background: rgba(239, 68, 68, 0.1); color: #dc2626; }
+.goal-forecast.neutral { background: var(--light-color); color: var(--gray-color); }
+.goal-achieved-banner { background: #10b981; color: white; padding: 0.75rem; border-radius: var(--radius); text-align: center; font-weight: 600; margin-top: 0.5rem; }
+.goal-edit-btn { position: absolute; top: 1.25rem; right: 1.25rem; background: var(--light-color); border: none; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--gray-color); transition: all 0.2s; }
+.goal-edit-btn:hover { background: var(--gray-color); color: white; transform: scale(1.05); }
+.goal-empty-card { width: 100%; }
+.btn-add-goal { background: transparent; border: 2px dashed var(--gray-color); color: var(--gray-color); padding: 1rem; border-radius: var(--radius); width: 100%; cursor: pointer; font-weight: 500; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 60px; }
+.btn-add-goal:hover { border-color: var(--primary-color); color: var(--primary-color); background: rgba(59, 130, 246, 0.05); }
 
-/* ================================================================
-   БЛОК ЦЕЛИ
-   ================================================================ */
-.goal-progress-card {
-  position: relative; background: var(--white); border-radius: var(--radius);
-  padding: 1rem; margin-bottom: 1.5rem; box-shadow: var(--shadow);
-  border-left: 4px solid #3b82f6; transition: all 0.3s ease;
+@media (min-width: 600px) and (max-width: 1023px) {
+  .modern-stats-grid { grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+  .modern-stat-card.total-card { grid-column: span 2; }
+  .modern-stat-inner { padding: 0.85rem; }
+  .modern-title { font-size: 0.85rem; }
+  .modern-amount { font-size: 1.1rem; }
+  .modern-sub { display: none; }
 }
-.goal-progress-card.goal-success { border-left-color: #10b981; background: linear-gradient(to right, rgba(16, 185, 129, 0.05), var(--white)); }
-.goal-progress-card.goal-warning { border-left-color: #f59e0b; }
-
-.goal-progress-header {
-  display: flex; justify-content: space-between; align-items: flex-start;
-  margin-bottom: 0.75rem; padding-right: 2rem; gap: 0.5rem;
+@media (min-width: 1024px) {
+  .modern-stats-grid { grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+  .modern-stat-card.total-card { grid-column: auto; }
 }
-.goal-title { flex: 1; font-weight: 600; color: var(--dark-color); display: flex; align-items: flex-start; gap: 0.5rem; line-height: 1.3; min-width: 0; }
-.goal-values { font-weight: 500; color: var(--gray-color); white-space: nowrap; flex-shrink: 0; text-align: right; }
-.goal-values strong { color: var(--dark-color); font-size: 1rem; }
-
-.goal-progress-bar { position: relative; height: 12px; background: var(--light-color); border-radius: 6px; overflow: hidden; margin-bottom: 0.75rem; }
-.goal-progress-fill { height: 100%; border-radius: 6px; background: #3b82f6; transition: width 0.5s ease-out; }
-.goal-success .goal-progress-fill { background: linear-gradient(90deg, #10b981, #34d399); }
-.goal-warning .goal-progress-fill { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
-.goal-percent-badge {
-  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
-  font-size: 0.65rem; font-weight: 700; color: var(--dark-color);
-  background: rgba(255, 255, 255, 0.8); padding: 2px 6px; border-radius: 10px;
-}
-
-.goal-forecast { display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; padding: 0.5rem; border-radius: var(--radius); background: var(--light-color); }
-.goal-forecast.success { color: #059669; background: rgba(16, 185, 129, 0.1); }
-.goal-forecast.warning { color: #d97706; background: rgba(245, 158, 11, 0.1); }
-.goal-forecast.neutral { color: var(--gray-color); }
-.goal-forecast.danger { color: #dc2626; background: rgba(239, 68, 68, 0.1); }
-
-.goal-achieved-banner {
-  margin-top: 0.75rem; padding: 0.5rem;
-  background: linear-gradient(135deg, #fcd34d 0%, #f59e0b 100%);
-  color: #1e293b; font-weight: 700; text-align: center; border-radius: var(--radius);
-  animation: pulse 2s infinite;
-}
-@keyframes pulse {
-  0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4); }
-  70% { box-shadow: 0 0 0 10px rgba(245, 158, 11, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
-}
-
-.goal-edit-btn {
-  position: absolute; top: 1rem; right: 1rem; background: none; border: none;
-  color: var(--gray-color); cursor: pointer; font-size: 0.85rem; padding: 0.25rem; transition: color 0.2s;
-}
-.goal-edit-btn:hover { color: #3b82f6; }
-
-.goal-empty-card { margin-bottom: 1.5rem; }
-.btn-add-goal {
-  background: var(--white); border: 1px dashed #3b82f6; color: #3b82f6;
-  padding: 0.8rem 1rem; border-radius: var(--radius); cursor: pointer;
-  font-size: 0.9rem; font-weight: 500; width: 100%; transition: all 0.2s;
-  display: flex; align-items: center; justify-content: center; gap: 0.5rem;
-}
-.btn-add-goal:hover { background: rgba(59, 130, 246, 0.05); border-style: solid; }
-
-.goal-modal-desc { font-size: 0.85rem; color: var(--gray-color); margin-bottom: 1rem; line-height: 1.4; }
-
-/* ================================================================
-   МОБИЛЬНАЯ АДАПТАЦИЯ
-   ================================================================ */
 @media (max-width: 768px) {
-  .timesheets-container { padding: 0.25rem; }
-  .page-header { flex-direction: column; align-items: stretch; }
-  .page-title { text-align: center; }
-  .calendar-day { min-height: 65px; }
-  .day-number { font-size: 0.875rem; }
-  .day-earned { font-size: 0.625rem; }
-
-  .header-actions {
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem;
-    width: 100%; flex-wrap: initial;
-  }
-  .header-actions .btn {
-    width: 100%; padding: 0.5rem 0; min-height: 44px; font-size: 0.8rem;
-    flex-direction: column; gap: 0.25rem; border-radius: 8px;
-  }
-  .header-actions .btn .btn-text { display: none; }
-  .header-actions .btn i { font-size: 1.25rem; margin: 0; }
-
-  .goal-progress-card { padding: 0.75rem; }
-  .goal-values { font-size: 0.8rem; }
-  .goal-values strong { font-size: 0.9rem; }
+  .toggle-panel-btn { padding: 0.5rem; border-radius: 50%; width: 40px; height: 40px; justify-content: center; }
+  .toggle-panel-btn .btn-text { display: none; }
+  .panel-actions-grid { grid-template-columns: 1fr; }
 }
-
-@media (max-width: 480px) {
-  .calendar-day { min-height: 55px; padding: 0.25rem; }
-  .day-earned { font-size: 0.5rem; }
-  .weekday { font-size: 0.625rem; padding: 0.35rem; }
-  .simple-line { font-size: 0.78rem; padding: 0.5rem 0.6rem; }
-  .simple-line-label { font-size: 0.78rem; }
-  .simple-line-value { font-size: 0.78rem; }
-  .accordion-title { font-size: 0.8rem; }
-  .accordion-value { font-size: 0.8rem; }
-  .summary-chip { font-size: 0.78rem; padding: 0.3rem 0.6rem; }
-  .summary-chip-extra { display: none; }
-  .selected-month { min-width: 100px; font-size: 0.85rem; }
-  .header-actions { flex-wrap: initial; }
-  .goal-edit-btn { top: 0.5rem; right: 0.5rem; }
-}
-
-.motivation-hint {
-  display: flex; align-items: center; justify-content: center; gap: 0.5rem;
-  padding: 0.7rem 0.75rem; background: rgba(148, 163, 184, 0.08);
-  border: 1px dashed rgba(148, 163, 184, 0.35);
-  border-radius: var(--radius); font-size: 0.8rem; color: var(--gray-color);
+@media (max-width: 599px) { .modern-stat-inner { padding: 0.85rem 1rem; } }
+@media (max-width: 480px) { .selection-day { font-size: 0.8rem; } }
+@media (max-width: 360px) {
+  .modern-icon { display: none; }
+  .month-indicator { gap: 4px; }
+  .month-dot { width: 7px; height: 7px; }
 }
 </style>
