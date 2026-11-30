@@ -123,7 +123,7 @@ export default {
     const router = useRouter()
     const route = useRoute()
     const mobileMenuOpen = ref(false)
-    const isMobile = ref(window.innerWidth <= 768)
+    const isMobile = ref(window.innerWidth <= 1024)
     const unreadCount = computed(() => notificationStore.unreadCount)
 
     const isDarkMode = ref(false)
@@ -160,7 +160,7 @@ export default {
     }
 
     const handleResize = () => {
-      isMobile.value = window.innerWidth <= 768
+      isMobile.value = window.innerWidth <= 1024
       if (!isMobile.value) closeMobileMenu()
     }
 
@@ -486,7 +486,7 @@ body {
   color: var(--primary-color);
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
   .mobile-menu-btn { display: flex; }
 
   .sidebar {

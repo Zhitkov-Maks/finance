@@ -5,6 +5,9 @@
       <ExchangeRates />
     </div>
 
+    <InsightsWidget ref="insightsWidgetRef" />
+
+    <!-- Самое важное -->
     <SafeToSpend v-if="forecastData" :forecast="forecastData" />
 
     <StatsCarousel
@@ -18,8 +21,6 @@
       :summary="budgetSummary"
       @click="$router.push('/budgets')"
     />
-
-    <InsightsWidget ref="insightsWidgetRef" />
 
     <div class="insights-grid">
       <SmartForecast
@@ -42,6 +43,7 @@
       :goal-progress="goalProgress"
       :forecast="forecastData"
       @edit-goal="showGoalModal = true"
+      @delete-goal="deleteGoal"
     />
 
     <details class="mobile-accordion" :open="!isMobile">
@@ -92,10 +94,10 @@ const gamification = ref(null)
 const showGoalModal = ref(false)
 const insightsWidgetRef = ref(null)
 
-const isMobile = ref(window.innerWidth <= 1024)
-const updateViewport = () => { isMobile.value = window.innerWidth <= 1024 }
+// Планшетный режим (сайдбар съедает ширину, поэтому ставим 1100px)
+const isMobile = ref(window.innerWidth <= 1100)
+const updateViewport = () => { isMobile.value = window.innerWidth <= 1100 }
 
-// --- Вычисляемые свойства ---
 const totalBalance = computed(() => {
   return accounts.value
     .filter((acc) => acc.is_active && acc.account_type !== 'credit_card' && !acc.deleted_at)
@@ -112,7 +114,6 @@ const previousMonth = computed(() => {
 
 const daysInMonth = computed(() => new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate())
 const daysPassed = computed(() => new Date().getDate())
-
 const dailyProgress = computed(() => Math.min(100, Math.round((daysPassed.value / daysInMonth.value) * 100)))
 
 const progressClass = computed(() => {
@@ -125,7 +126,6 @@ const formatCurrency = (val) => {
   return new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 0 }).format(val || 0)
 }
 
-// --- Вычисление прогресса цели ---
 const goalProgress = computed(() => {
   if (!gamification.value?.goal) return null
   const g = gamification.value.goal
@@ -141,53 +141,30 @@ const goalProgress = computed(() => {
     const percent = amount > 0 ? Math.min(100, (currentSpent / amount) * 100) : 0
     const isOverLimit = projectedSpent > amount
     return {
-      current: currentSpent,
-      projected: projectedSpent,
-      percent,
-      is_completed: !isOverLimit,
-      status_text: isOverLimit
-        ? `⚠️ Риск перерасхода! Прогноз: ${formatCurrency(projectedSpent)}`
-        : currentSpent > amount
-          ? '⚠️ Лимит превышен!'
-          : `Потрачено ${percent.toFixed(1)}% от лимита`,
+      current: currentSpent, projected: projectedSpent, percent, is_completed: !isOverLimit,
+      status_text: isOverLimit ? `⚠️ Риск перерасхода! Прогноз: ${formatCurrency(projectedSpent)}` : currentSpent > amount ? '⚠️ Лимит превышен!' : `Потрачено ${percent.toFixed(1)}% от лимита`,
       is_negative: currentSpent > amount
     }
   }
 
-  // Для goal_type === 'save'
   let projectedSavings = 0
   if (forecastData.value) {
     const totalIncome = monthlyIncome.value + forecastData.value.expected_income
-    const totalExpense =
-      monthlyExpense.value +
-      forecastData.value.obligatory_expenses +
-      forecastData.value.variable_expenses
+    const totalExpense = monthlyExpense.value + forecastData.value.obligatory_expenses + forecastData.value.variable_expenses
     projectedSavings = totalIncome - totalExpense
   } else {
     const avgDailyExpense = daysPassed.value > 0 ? monthlyExpense.value / daysPassed.value : 0
-    const projectedExpense = avgDailyExpense * daysInMonth.value
-    projectedSavings = monthlyIncome.value - projectedExpense
+    projectedSavings = monthlyIncome.value - (avgDailyExpense * daysInMonth.value)
   }
 
-  const percent = amount > 0
-    ? Math.min(100, Math.max(0, (projectedSavings / amount) * 100))
-    : 0
-  const isCompleted = projectedSavings >= amount
-
+  const percent = amount > 0 ? Math.min(100, Math.max(0, (projectedSavings / amount) * 100)) : 0
   return {
-    current: projectedSavings,
-    percent,
-    is_completed: isCompleted,
-    status_text: projectedSavings < 0
-      ? '⚠️ При текущем темпе трат вы уйдёте в минус'
-      : isCompleted
-        ? '🎉 По прогнозу цель будет достигнута!'
-        : `Выполнено на ${percent.toFixed(1)}%`,
+    current: projectedSavings, percent, is_completed: projectedSavings >= amount,
+    status_text: projectedSavings < 0 ? '⚠️ При текущем темпе трат вы уйдёте в минус' : projectedSavings >= amount ? '🎉 По прогнозу цель будет достигнута!' : `Выполнено на ${percent.toFixed(1)}%`,
     is_negative: projectedSavings < 0
   }
 })
 
-// --- Загрузка данных ---
 const loadData = async () => {
   try {
     const accountsData = await apiService.getAccounts(1, 100)
@@ -214,21 +191,23 @@ const loadData = async () => {
       apiService.getMonthStatistics(prevM.month, prevM.year, 'expense'),
       apiService.getMonthStatistics(prevM.month, prevM.year, 'income')
     ])
-    previousMonthData.value = {
-      expense: parseFloat(prevExp.total_amount) || 0,
-      income: parseFloat(prevInc.total_amount) || 0
-    }
-  } catch (error) {
-    console.error('Error loading data:', error)
-  }
+    previousMonthData.value = { expense: parseFloat(prevExp.total_amount) || 0, income: parseFloat(prevInc.total_amount) || 0 }
+  } catch (error) { console.error('Error loading data:', error) }
 }
 
 const loadGamification = async () => {
+  try { gamification.value = await apiService.getGamificationDashboard() }
+  catch (e) { console.error('Gamification load error', e) }
+}
+
+const deleteGoal = async () => {
+  if (!confirm('Вы уверены, что хотите удалить текущую цель?')) return
+  const goalType = gamification.value?.goal?.goal_type
+  if (!goalType) return
   try {
-    gamification.value = await apiService.getGamificationDashboard()
-  } catch (e) {
-    console.error('Gamification load error', e)
-  }
+    await apiService.deleteGoalCurrent(goalType)
+    loadGamification()
+  } catch (e) { alert('Не удалось удалить цель') }
 }
 
 const onTransactionCreated = async () => {
@@ -238,8 +217,7 @@ const onTransactionCreated = async () => {
 }
 
 onMounted(() => {
-  loadData()
-  loadGamification()
+  loadData(); loadGamification()
   window.addEventListener('resize', updateViewport)
   window.addEventListener('transaction-created', onTransactionCreated)
 })
@@ -251,76 +229,38 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-.dashboard-container {
-  padding: 1.5rem;
-  max-width: 1400px;
-  margin: 0 auto;
+/* Глобальные классы для эффектов наведения (Hover) */
+:deep(.hoverable-card) {
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s ease;
+  will-change: transform;
+}
+:deep(.hoverable-card:hover) {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg), 0 8px 24px rgba(0, 0, 0, 0.08);
 }
 
-.dashboard-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 1.5rem;
-  flex-wrap: wrap;
-  gap: 1rem;
-}
+.dashboard-container { padding: 0; max-width: 1400px; margin: 0 auto; }
+.dashboard-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem; }
+.dashboard-title { font-size: 1.75rem; color: var(--dark-color); margin: 0; }
 
-.dashboard-title {
-  font-size: 1.75rem;
-  color: var(--dark-color);
-  margin: 0;
-}
-
-.insights-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1.5rem;
-  margin-bottom: 1.5rem;
-}
+.insights-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem; }
 
 .mobile-accordion {
-  background: var(--white);
-  border-radius: var(--radius);
-  margin-bottom: 1.5rem;
-  box-shadow: var(--shadow);
-  overflow: hidden;
+  background: var(--white); border-radius: var(--radius); margin-bottom: 1.5rem;
+  box-shadow: var(--shadow); overflow: hidden;
 }
-
 .card-header-accordion {
-  padding: 1rem 1.25rem;
-  font-weight: 600;
-  font-size: 1.1rem;
-  color: var(--dark-color);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  list-style: none;
+  padding: 1rem 1.25rem; font-weight: 600; font-size: 1.1rem;
+  color: var(--dark-color); cursor: pointer; display: flex;
+  align-items: center; gap: 0.5rem; list-style: none;
 }
-
 .card-header-accordion::-webkit-details-marker { display: none; }
 .accordion-arrow { margin-left: auto; transition: transform 0.3s ease; }
 details[open] .accordion-arrow { transform: rotate(180deg); }
 
-@media (max-width: 1024px) {
+@media (max-width: 1100px) {
   .insights-grid { grid-template-columns: 1fr; }
-}
-
-@media (max-width: 768px) {
-  .dashboard-container {
-    padding: calc(90px + env(safe-area-inset-top)) 1rem calc(120px + env(safe-area-inset-bottom)) 1rem;
-  }
-
-  .dashboard-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.75rem;
-    margin-bottom: 1.25rem;
-  }
-
-  .dashboard-title {
-    font-size: 1.5rem;
-  }
+  .dashboard-header { flex-direction: column; align-items: center; gap: 0.75rem; margin-bottom: 1.25rem; }
+  .dashboard-title { font-size: 1.5rem; }
 }
 </style>

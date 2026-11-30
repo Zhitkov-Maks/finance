@@ -47,7 +47,7 @@
           {{ goalProgress?.status_text || 'Загрузка...' }}
         </p>
 
-        <button class="btn btn-outline-danger" @click="$emit('deleteGoal')">
+        <button class="btn btn-outline-danger" @click="$emit('delete-goal')">
           Удалить цель
         </button>
       </div>
@@ -111,7 +111,7 @@ defineProps({
   goalProgress: { type: Object, default: null }
 })
 
-defineEmits(['editGoal', 'deleteGoal'])
+defineEmits(['editGoal', 'delete-goal'])
 
 const showBreakdown = ref(false)
 
