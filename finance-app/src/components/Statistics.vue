@@ -291,11 +291,12 @@
             </div>
           </div>
           <div class="mobile-progress">
-            <div class="progress-label">Доля от максимума</div>
+            <div class="progress-label">
+              <span>Доля от максимума</span>
+              <span class="mobile-progress-percent">{{ getMonthPercentOfMax(item.total_amount) }}%</span>
+            </div>
             <div class="progress-bar small">
-              <div class="progress-fill" :style="{ width: getMonthPercentOfMax(item.total_amount) + '%' }" :class="currentType === 'income' ? 'progress-income' : 'progress-expense'">
-                <span class="progress-text-small">{{ getMonthPercentOfMax(item.total_amount) }}%</span>
-              </div>
+              <div class="progress-fill" :style="{ width: getMonthPercentOfMax(item.total_amount) + '%' }" :class="currentType === 'income' ? 'progress-income' : 'progress-expense'"></div>
             </div>
           </div>
         </div>
@@ -1127,7 +1128,68 @@ export default {
 .comparison-change-abs { font-size: 0.85rem; color: var(--gray-color); margin-top: 0.5rem; }
 
 /* ============================================================
-   ВОССТАНОВЛЕННЫЕ СТИЛИ ДЛЯ МОДАЛКИ
+   ВОССТАНОВЛЕННЫЕ СТИЛИ ДЛЯ ГОДОВОЙ ТАБЛИЦЫ И КАРТОЧЕК
+   ============================================================ */
+.desktop-table-wrapper { display: none; padding: 1.5rem; overflow-x: auto; }
+.analytics-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.analytics-table th { text-align: left; padding: 1rem; background: var(--light-color); color: var(--gray-color); font-weight: 700; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; }
+.analytics-table th:first-child { border-top-left-radius: 12px; border-bottom-left-radius: 12px; }
+.analytics-table th:last-child { border-top-right-radius: 12px; border-bottom-right-radius: 12px; }
+.analytics-table td { padding: 1rem; border-bottom: 1px solid var(--light-color); color: var(--dark-color); }
+.analytics-table tr:last-child td { border-bottom: none; }
+.table-month-cell { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+.table-progress { display: flex; align-items: center; gap: 0.75rem; min-width: 120px; }
+.table-progress .progress-bar { flex: 1; height: 24px; }
+.table-progress-value { font-size: 0.75rem; font-weight: 700; color: var(--gray-color); min-width: 40px; text-align: right; }
+
+.mobile-months-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; padding: 1.5rem; }
+.mobile-month-card { background: var(--white); border-radius: 16px; padding: 1.25rem; border: 1px solid var(--light-color); box-shadow: 0 4px 15px rgba(0,0,0,0.02); }
+.mobile-month-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--light-color); }
+.mobile-month-name { display: flex; align-items: center; gap: 0.5rem; }
+.month-name-text { font-weight: 700; font-size: 1.05rem; color: var(--dark-color); }
+.mobile-month-amount { font-size: 1.15rem; font-weight: 800; }
+.mobile-stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1rem; }
+.mobile-stat { background: var(--light-color); padding: 0.75rem; border-radius: 10px; text-align: center; }
+.mobile-stat-label { font-size: 0.75rem; color: var(--gray-color); margin-bottom: 0.25rem; font-weight: 600; }
+.mobile-stat-value { font-weight: 700; font-size: 0.95rem; color: var(--dark-color); }
+.mobile-progress { margin-top: 0.5rem; }
+.progress-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.75rem;
+  color: var(--gray-color);
+  margin-bottom: 0.4rem;
+  font-weight: 600;
+}
+
+.mobile-progress-percent {
+  color: var(--dark-color);
+  font-weight: 800;
+}
+
+.progress-bar.small {
+  height: 8px;
+  background: var(--light-color);
+  border-radius: 99px;
+  overflow: hidden;
+  width: 100%;
+}
+.progress-text-small {
+  display: none;
+}
+
+.year-summary { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; padding: 1.5rem; border-top: 1px solid var(--light-color); background: var(--light-color); }
+.summary-card { text-align: center; padding: 1rem; background: var(--white); border-radius: 12px; border: 1px solid var(--light-color); box-shadow: 0 2px 8px rgba(0,0,0,0.02); }
+.summary-label { font-size: 0.75rem; font-weight: 600; color: var(--gray-color); margin-bottom: 0.35rem; }
+.summary-value { font-size: 1rem; font-weight: 800; color: var(--dark-color); }
+
+.chart-section { padding: 1.5rem; overflow-x: auto; background: var(--white); }
+.chart-canvas { max-width: 100%; height: auto; }
+.chart-note { text-align: center; padding: 1rem; font-size: 0.75rem; font-weight: 500; color: var(--gray-color); border-top: 1px solid var(--light-color); background: var(--light-color); }
+
+/* ============================================================
+   СТИЛИ ДЛЯ МОДАЛКИ
    ============================================================ */
 .modal-content.modal-wide { max-width: 720px; }
 .modal-header { display: flex; justify-content: space-between; align-items: flex-start; padding: 1.5rem; border-bottom: 1px solid var(--light-color); gap: 1rem; }
@@ -1135,10 +1197,8 @@ export default {
 .modal-subtitle { margin: 0.35rem 0 0; font-size: 0.85rem; font-weight: 500; color: var(--gray-color); }
 .modal-close { background: var(--light-color); border: none; font-size: 1.25rem; cursor: pointer; color: var(--gray-color); width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 50%; transition: all 0.2s; }
 .modal-close:hover { background: var(--danger-color); color: #fff; }
-
 .modal-summary { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: center; padding: 1rem 1.5rem; background: var(--light-color); border-bottom: 1px solid var(--light-color); font-size: 0.85rem; font-weight: 600; color: var(--gray-color); }
 .modal-summary strong { color: var(--dark-color); font-weight: 800; }
-
 .modal-transactions-list { padding: 0.5rem 0; max-height: 400px; overflow-y: auto; }
 .modal-transaction-item { display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.5rem; border-bottom: 1px solid var(--light-color); gap: 1rem; transition: background 0.2s; }
 .modal-transaction-item:hover { background: var(--light-color); }
@@ -1149,30 +1209,38 @@ export default {
 .modal-transaction-account { color: var(--gray-color); margin-right: 0.5rem; display: inline-flex; align-items: center; gap: 0.35rem; }
 .modal-transaction-comment { color: var(--gray-color); font-style: italic; }
 .modal-transaction-amount { font-size: 1.1rem; font-weight: 800; white-space: nowrap; flex-shrink: 0; }
-
 .modal-pagination { display: flex; justify-content: center; align-items: center; gap: 1rem; padding: 1rem 1.5rem; border-top: 1px solid var(--light-color); flex-wrap: nowrap; background: var(--white); }
 .modal-pagination .btn { padding: 0.5rem 1rem; font-size: 0.85rem; font-weight: 600; width: auto; border-radius: 10px; }
 .modal-page-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; white-space: nowrap; }
 .modal-pagination-info { font-size: 0.85rem; font-weight: 600; color: var(--gray-color); text-align: center; }
-
 .modal-loading, .modal-error { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 3rem 1.5rem; color: var(--gray-color); gap: 1rem; }
 .modal-loading i, .modal-error i { font-size: 2.5rem; }
 .modal-error { color: var(--danger-color); }
 
-/* ============================================================
-   АДАПТИВ
-   ============================================================ */
-
-/* Планшеты */
 @media (max-width: 1024px) {
-  .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 1rem; }
-  .stat-card.stat-main { grid-column: 1 / -1; }
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr); /* Жестко 2 колонки */
+    gap: 1rem;
+  }
+  .stat-card.stat-main {
+    grid-column: auto;
+  }
   .stat-card { padding: 1.25rem; }
   .stat-card-value { font-size: 1.8rem; }
   .filters-grid { grid-template-columns: repeat(2, 1fr); }
+
+  .desktop-table-wrapper { display: none; }
+  .mobile-months-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
-/* Телефоны */
+/* Десктоп (от 1025px и выше) */
+@media (min-width: 1025px) {
+  /* Показываем таблицу, скрываем мобильные карточки */
+  .desktop-table-wrapper { display: block; }
+  .mobile-months-grid { display: none; }
+}
+
+/* Телефоны (до 767px) */
 @media (max-width: 767px) {
   .statistics-page { padding: 0.75rem 0.75rem 90px; }
   .card { border-radius: 16px; margin-bottom: 1rem; }
@@ -1202,14 +1270,18 @@ export default {
   .comparison-section { flex-direction: column; padding: 1rem; }
   .comparison-arrow { transform: rotate(90deg); padding: 0.5rem 0; }
 
+  .mobile-months-grid { grid-template-columns: 1fr; padding: 0.5rem; }
+  .year-summary { padding: 1rem; gap: 0.75rem; }
+
   /* Модалка на телефонах */
   .modal-transaction-item { flex-direction: column; align-items: stretch; gap: 0.5rem; padding: 1rem; }
   .modal-transaction-amount { align-self: flex-end; }
   .modal-header { padding: 1rem; }
   .modal-summary { padding: 1rem; }
 }
+
 @media (max-width: 480px) {
-  .card {padding-left: 0.5rem; padding-right: 0.5rem;}
-  .statistics-page {padding-left: 0; padding-right: 0;}
+  .card { padding-left: 0.5rem; padding-right: 0.5rem; }
+  .statistics-page { padding-left: 0; padding-right: 0; }
 }
 </style>

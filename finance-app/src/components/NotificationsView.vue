@@ -731,6 +731,10 @@ export default {
   margin-top: 1.5rem;
 }
 
+@media (max-width: 1024px) {
+  .page-header { justify-content: space-around; }
+}
+
 /* ===== Mobile ===== */
 @media (max-width: 768px) {
   .page-header {

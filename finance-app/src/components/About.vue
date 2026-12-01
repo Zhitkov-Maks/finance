@@ -594,6 +594,10 @@ export default {
   color: var(--gray-color);
 }
 
+@media (max-width: 1024px) {
+  .page-header { justify-content: center; }
+}
+
 /* ===== Адаптивность ===== */
 @media (max-width: 768px) {
   .page-title {

@@ -1518,6 +1518,10 @@ export default {
 :global(:root[data-theme="dark"]) .text-warning { color: #fcd34d; }
 :global(:root[data-theme="dark"]) .info-tips { background: rgba(59, 130, 246, 0.1); border-color: rgba(59, 130, 246, 0.3); }
 
+@media (max-width: 1024px) {
+  .page-header { justify-content: space-around; }
+}
+
 @media (max-width: 479.98px) {
   .page-header { flex-direction: column; text-align: center; }
   .page-header h1 { font-size: 1.5rem; }

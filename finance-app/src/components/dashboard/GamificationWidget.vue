@@ -6,7 +6,7 @@
         <h3 class="card-title">🎯 Цель месяца</h3>
         <button
           v-if="gamification.goal"
-          @click="$emit('editGoal')"
+          @click="$emit('edit-goal')"
           class="btn-icon"
           title="Редактировать"
           aria-label="Редактировать цель"
@@ -54,7 +54,7 @@
 
       <div v-else class="goal-empty">
         <p>У вас нет цели на этот месяц.</p>
-        <button class="btn btn-primary" @click="$emit('editGoal')">Установить цель</button>
+        <button class="btn btn-primary" @click="$emit('edit-goal')">Установить цель</button>
       </div>
     </div>
 
@@ -111,7 +111,8 @@ defineProps({
   goalProgress: { type: Object, default: null }
 })
 
-defineEmits(['editGoal', 'delete-goal'])
+// Правильное объявление событий (kebab-case)
+defineEmits(['edit-goal', 'delete-goal'])
 
 const showBreakdown = ref(false)
 
@@ -123,6 +124,7 @@ const formatCurrency = (val) => new Intl.NumberFormat('ru-RU', {
 </script>
 
 <style scoped>
+/* --- Базовые стили --- */
 .gamification-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -209,7 +211,7 @@ const formatCurrency = (val) => new Intl.NumberFormat('ru-RU', {
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s;
-  width: 100%; /* Растягиваем на всю ширину для мобилок */
+  width: 100%;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -232,6 +234,6 @@ const formatCurrency = (val) => new Intl.NumberFormat('ru-RU', {
   .card { padding: 1rem; }
   .goal-current { font-size: 1.3rem; }
   .goal-amounts { gap: 0.25rem; }
-  .btn-icon { width: 44px; height: 44px; } /* Увеличиваем для удобного тапа */
+  .btn-icon { width: 44px; height: 44px; }
 }
 </style>

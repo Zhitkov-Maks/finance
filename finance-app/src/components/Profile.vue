@@ -1093,6 +1093,10 @@ export default {
   border-color: rgba(239, 68, 68, 0.3);
 }
 
+@media (max-width: 1024px) {
+  .page-header { justify-content: center; }
+}
+
 /* Адаптив */
 @media (max-width: 768px) {
   .page-header { flex-direction: column; text-align: center; }

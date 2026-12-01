@@ -2169,6 +2169,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
   .modern-title { font-size: 0.85rem; }
   .modern-amount { font-size: 1.1rem; }
   .modern-sub { display: none; }
+  .page-header {justify-content: space-around;}
 }
 @media (min-width: 1024px) {
   .modern-stats-grid { grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }

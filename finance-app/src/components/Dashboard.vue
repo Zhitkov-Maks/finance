@@ -5,7 +5,12 @@
       <ExchangeRates />
     </div>
 
-    <InsightsWidget ref="insightsWidgetRef" />
+    <!-- Используем v-show и слушаем событие от виджета -->
+    <InsightsWidget
+      v-show="hasInsights"
+      ref="insightsWidgetRef"
+      @has-insights="hasInsights = $event"
+    />
 
     <!-- Самое важное -->
     <SafeToSpend v-if="forecastData" :forecast="forecastData" />
@@ -94,7 +99,9 @@ const gamification = ref(null)
 const showGoalModal = ref(false)
 const insightsWidgetRef = ref(null)
 
-// Планшетный режим (сайдбар съедает ширину, поэтому ставим 1100px)
+// Переменная для контроля видимости инсайтов (по умолчанию true, чтобы показать загрузку)
+const hasInsights = ref(true)
+
 const isMobile = ref(window.innerWidth <= 1100)
 const updateViewport = () => { isMobile.value = window.innerWidth <= 1100 }
 

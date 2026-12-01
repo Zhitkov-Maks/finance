@@ -110,7 +110,8 @@ import apiService from '../services/api.js'
 
 export default {
   name: 'InsightsWidget',
-  setup() {
+  emits: ['has-insights'],
+  setup(props, { emit }) {
     const insights = ref([])
     const loading = ref(true)
     const router = useRouter()
@@ -130,9 +131,11 @@ export default {
       try {
         const data = await apiService.getInsights(true)
         insights.value = Array.isArray(data) ? data : (data.results || [])
+        emit('has-insights', insights.value.length > 0)
       } catch (e) {
         console.error('Load insights error:', e)
         insights.value = []
+        emit('has-insights', false)
       } finally {
         loading.value = false
       }
@@ -164,6 +167,9 @@ export default {
       try {
         await apiService.dismissInsight(id)
         insights.value = insights.value.filter(i => i.id !== id)
+
+        // Проверяем, остались ли инсайты после скрытия
+        emit('has-insights', insights.value.length > 0)
       } catch (e) {
         console.error('Dismiss insight error:', e)
       }
@@ -219,9 +225,6 @@ export default {
 </script>
 
 <style scoped>
-/* ============================================================
-   СОВРЕМЕННЫЙ ДИЗАЙН (SOFT UI)
-   ============================================================ */
 .insights-widget {
   margin-bottom: 1.5rem;
   background: var(--white);
@@ -250,7 +253,7 @@ export default {
   width: 32px;
   height: 32px;
   border-radius: 10px;
-  background: rgba(251, 191, 36, 0.15); /* Мягкий желтый фон */
+  background: rgba(251, 191, 36, 0.15);
   color: #fbbf24;
   display: flex;
   align-items: center;
@@ -290,7 +293,6 @@ export default {
   transform: rotate(90deg);
 }
 
-/* ===== Состояния ===== */
 .widget-loading {
   text-align: center;
   padding: 2rem;
@@ -332,7 +334,6 @@ export default {
   font-size: 0.85rem;
 }
 
-/* ===== Список инсайтов ===== */
 .insights-list {
   display: flex;
   flex-direction: column;
@@ -353,14 +354,12 @@ export default {
   overflow: hidden;
 }
 
-/* Эффект парения при наведении */
 .insight-item:hover {
   transform: translateY(-3px);
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.06);
   border-color: transparent;
 }
 
-/* Цветная полоска слева */
 .insight-item::before {
   content: '';
   position: absolute;
@@ -375,7 +374,6 @@ export default {
 .insight-item.severity-warning::before { background: #f59e0b; }
 .insight-item.severity-critical::before { background: #ef4444; }
 
-/* Иконка */
 .insight-icon {
   flex-shrink: 0;
   width: 44px;
@@ -392,21 +390,10 @@ export default {
   transform: scale(1.1);
 }
 
-/* Фоны иконок в зависимости от severity */
-.insight-item.severity-info .insight-icon {
-  background: rgba(59, 130, 246, 0.1);
-  color: #3b82f6;
-}
-.insight-item.severity-warning .insight-icon {
-  background: rgba(245, 158, 11, 0.1);
-  color: #f59e0b;
-}
-.insight-item.severity-critical .insight-icon {
-  background: rgba(239, 68, 68, 0.1);
-  color: #ef4444;
-}
+.insight-item.severity-info .insight-icon { background: rgba(59, 130, 246, 0.1); color: #3b82f6; }
+.insight-item.severity-warning .insight-icon { background: rgba(245, 158, 11, 0.1); color: #f59e0b; }
+.insight-item.severity-critical .insight-icon { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
 
-/* Текст */
 .insight-body {
   flex: 1;
   min-width: 0;
@@ -437,17 +424,16 @@ export default {
   opacity: 0.8;
 }
 
-/* Кнопка закрытия */
 .insight-dismiss {
   position: absolute;
-  top: 1rem;
-  right: 1rem;
+  top: 0.75rem;
+  right: 0.75rem;
   background: transparent;
   border: none;
   color: var(--gray-color);
   font-size: 0.8rem;
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   cursor: pointer;
   display: flex;
@@ -455,6 +441,7 @@ export default {
   justify-content: center;
   opacity: 0;
   transition: all 0.2s;
+  background-color: var(--light-color);
 }
 
 .insight-item:hover .insight-dismiss {
@@ -494,5 +481,27 @@ export default {
 .form-hint {
   display: block; font-size: 0.75rem;
   color: var(--gray-color); margin-top: 0.35rem;
+}
+
+@media (max-width: 767px) {
+  .insights-widget { padding: 1rem; }
+  .insight-dismiss {
+    opacity: 1; /* Всегда показываем */
+    background-color: rgba(0,0,0,0.05);
+    top: 0.5rem;
+    right: 0.5rem;
+  }
+
+  .insight-item {
+    padding: 1rem 0.75rem;
+    gap: 0.75rem;
+  }
+
+  .insight-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 1rem;
+  }
+  .insight-body { padding-right: 1.5rem; }
 }
 </style>

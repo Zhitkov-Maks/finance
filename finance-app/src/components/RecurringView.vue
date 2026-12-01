@@ -889,6 +889,7 @@ export default {
   .desktop-table { display: none; }
   .mobile-cards { display: block; }
   .filters { grid-template-columns: 1fr; }
+  .page-header { justify-content: space-around; }
 }
 @media (max-width: 768px) {
   .page-header { flex-direction: column; text-align: center; }

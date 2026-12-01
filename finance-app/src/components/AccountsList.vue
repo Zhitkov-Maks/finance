@@ -2216,6 +2216,7 @@ export default {
   .distribution-body { flex-direction: column; gap: 1.25rem; }
   .distribution-chart-wrapper { width: 280px; }
   .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+  .page-header { justify-content: space-around; }
 }
 
 @media (min-width: 1025px) and (max-width: 1280px) {

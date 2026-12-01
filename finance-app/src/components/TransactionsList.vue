@@ -823,6 +823,7 @@ export default {
   .filters { display: grid; padding: 1rem; }
   .filters-hidden { display: none; }
   .card { padding: 0; }
+  .page-header { justify-content: space-around; }
 }
 @media (max-width: 768px) {
   .page-header { flex-direction: column; text-align: center; }

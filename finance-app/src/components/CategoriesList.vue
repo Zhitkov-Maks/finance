@@ -634,6 +634,10 @@ export default {
   margin-top: 0.25rem;
 }
 
+@media (max-width: 1024px) {
+  .page-header { justify-content: space-around; }
+}
+
 @media (max-width: 768px) {
   .category-item {
     flex-direction: column;

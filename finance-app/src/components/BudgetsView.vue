@@ -993,9 +993,7 @@ export default {
   opacity: 0.5;
 }
 
-/* ============================================================
-   Формы / модалки
-   ============================================================ */
+
 .form-hint {
   display: block;
   margin-top: 0.375rem;
@@ -1003,9 +1001,11 @@ export default {
   color: var(--gray-color);
 }
 
-/* ============================================================
-   Адаптив
-   ============================================================ */
+@media (max-width: 1024px) {
+  .page-header { justify-content: space-around; }
+}
+
+
 @media (max-width: 768px) {
   .page-header {
     flex-direction: column;
