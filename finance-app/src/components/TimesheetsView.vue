@@ -980,17 +980,51 @@ export default {
         return true
       })
 
+      let totalEarned = 0
+      let totalHours = 0
+
+      for (const shift of workedShifts) {
+        console.log(shift)
+        const earned = parseFloat(String(shift.earned).replace(',', '.')) || 0
+        const hours = parseFloat(shift.base_hours) || 0
+
+        if (hours > 0) {
+          totalEarned += earned
+          totalHours += hours
+        }
+      }
+
+      let earnedPerHours = 0
+      if (totalHours > 0) {
+        totalEarned -= totalHours * settings.value.price_time
+        totalEarned -= totalHours * settings.value.price_cold
+        if (month === 2 && totalHours > 180) {
+          totalEarned -= (totalHours - 180) * settings.value.price_overtime
+        }
+        if (totalHours > 190 && month !== 2) {
+          totalEarned -= (totalHours - 190) * settings.value.price_overtime
+        }
+        earnedPerHours = totalEarned / totalHours
+      }
       const futureShifts = shifts.value.filter(s => {
         if (!s.date) return false
         const shiftDate = s.date.split(' ')[0]
         return shiftDate > todayStr
       })
 
+      let futureHours = 0
+
+      for (const shift of futureShifts) {
+        const hours = parseFloat(shift.base_hours) || 0
+        if (hours > 0) {
+          futureHours += hours
+        }
+      }
+
       if (workedShifts.length === 0) return { text: 'Нет отработанных смен для прогноза', status: 'neutral', icon: 'fa-info-circle' }
       if (futureShifts.length === 0) return { text: 'Проставьте смены на будущее для прогноза', status: 'neutral', icon: 'fa-calendar-plus' }
 
-      const avgPerShift = goalCurrentAmount.value / workedShifts.length
-      const forecast = goalCurrentAmount.value + (avgPerShift * futureShifts.length)
+      const forecast = goalCurrentAmount.value + (earnedPerHours * futureHours)
 
       if (forecast >= currentGoal.value.amount) {
         return { text: `Отличный темп! Прогноз: ${formatNumber(forecast)} ₽`, status: 'success', icon: 'fa-chart-line' }
