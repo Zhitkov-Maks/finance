@@ -5,20 +5,21 @@
       <ExchangeRates />
     </div>
 
-    <!-- Используем v-show и слушаем событие от виджета -->
-    <InsightsWidget
-      v-show="hasInsights"
-      ref="insightsWidgetRef"
-      @has-insights="hasInsights = $event"
-    />
-
-    <!-- Самое важное -->
-    <SafeToSpend v-if="forecastData" :forecast="forecastData" />
-
+    <!-- 1. САМОЕ ВАЖНОЕ (БАЛАНС) - СРАЗУ НАВЕРХУ -->
     <StatsCarousel
       :balance="totalBalance"
       :income="monthlyIncome"
       :expense="monthlyExpense"
+    />
+
+    <!-- 2. БЕЗОПАСНО ТРАТИТЬ -->
+    <SafeToSpend v-if="forecastData" :forecast="forecastData" />
+
+    <!-- 3. ИНСАЙТЫ -->
+    <InsightsWidget
+      v-show="hasInsights"
+      ref="insightsWidgetRef"
+      @has-insights="hasInsights = $event"
     />
 
     <BudgetWidget
@@ -72,6 +73,7 @@
 </template>
 
 <script setup>
+// ... (Скрипт остается без изменений)
 import { ref, computed, onMounted, onBeforeUnmount, defineAsyncComponent } from 'vue'
 import apiService from '../services/api.js'
 
@@ -99,9 +101,7 @@ const gamification = ref(null)
 const showGoalModal = ref(false)
 const insightsWidgetRef = ref(null)
 
-// Переменная для контроля видимости инсайтов (по умолчанию true, чтобы показать загрузку)
 const hasInsights = ref(true)
-
 const isMobile = ref(window.innerWidth <= 1100)
 const updateViewport = () => { isMobile.value = window.innerWidth <= 1100 }
 
@@ -236,7 +236,6 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-/* Глобальные классы для эффектов наведения (Hover) */
 :deep(.hoverable-card) {
   transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s ease;
   will-change: transform;

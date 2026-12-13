@@ -48,7 +48,6 @@ const fetchRates = async () => {
       .filter(code => data.Valute && data.Valute[code])
       .map(code => {
         const valute = data.Valute[code]
-        // Вычисляем стоимость за 1 единицу валюты (учитывая номинал, например 10 юаней)
         const valuePerUnit = valute.Value / valute.Nominal
         return {
           code,
@@ -68,7 +67,6 @@ onMounted(fetchRates)
 </script>
 
 <style scoped>
-/* Контейнер-обертка для выравнивания в шапке */
 .exchange-rates-wrapper {
   display: flex;
   align-items: center;
@@ -96,26 +94,24 @@ onMounted(fetchRates)
   white-space: nowrap;
 }
 
-/* Основная плашка с курсами */
 .exchange-rates {
   display: flex;
-  flex-wrap: wrap; /* Защита от переполнения на узких экранах */
+  flex-wrap: wrap;
   justify-content: center;
   gap: 0.5rem;
   background: var(--light-color);
   padding: 0.4rem 1rem;
   border-radius: 999px;
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05); /* Легкая внутренняя тень для объема */
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
 }
 
-/* Элемент курса */
 .rate-item {
   display: flex;
   gap: 0.35rem;
   font-size: 0.85rem;
   font-weight: 500;
-  white-space: nowrap; /* Валюта и значение всегда на одной строке */
-  font-variant-numeric: tabular-nums; /* Цифры не прыгают при обновлении */
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .rate-currency {
@@ -131,13 +127,13 @@ onMounted(fetchRates)
 @media (max-width: 768px) {
   .exchange-rates-wrapper {
     width: 100%;
-    justify-content: flex-start; /* На мобилках прижимаем влево, под заголовок */
+    justify-content: flex-start;
   }
 
   .exchange-rates {
     padding: 0.4rem 0.75rem;
     gap: 0.6rem;
-    border-radius: 12px; /* Менее круглые углы лучше смотрятся на мобилках */
+    border-radius: 12px;
     width: 100%;
     justify-content: space-between;
   }

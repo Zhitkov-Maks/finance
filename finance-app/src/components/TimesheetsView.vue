@@ -984,7 +984,6 @@ export default {
       let totalHours = 0
 
       for (const shift of workedShifts) {
-        console.log(shift)
         const earned = parseFloat(String(shift.earned).replace(',', '.')) || 0
         const hours = parseFloat(shift.base_hours) || 0
 
