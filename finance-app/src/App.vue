@@ -77,17 +77,17 @@
             <i class="fas fa-info-circle"></i>
             <span>О приложении</span>
           </router-link>
+
+          <button @click="logout" class="nav-item logout-btn">
+            <i class="fas fa-sign-out-alt"></i>
+            <span>Выйти</span>
+          </button>
         </div>
 
         <div class="nav-footer">
           <button @click="toggleTheme" class="nav-item theme-toggle-btn">
             <i class="fas" :class="isDarkMode ? 'fa-sun' : 'fa-moon'"></i>
             <span>{{ isDarkMode ? 'Светлая тема' : 'Тёмная тема' }}</span>
-          </button>
-
-          <button @click="logout" class="nav-item logout-btn">
-            <i class="fas fa-sign-out-alt"></i>
-            <span>Выйти</span>
           </button>
         </div>
       </nav>
@@ -313,9 +313,6 @@ body {
   -webkit-text-fill-color: transparent;
 }
 
-/* ============================================================
-   НАВИГАЦИЯ
-   ============================================================ */
 .nav-menu {
   flex: 1;
   display: flex;
@@ -445,9 +442,6 @@ body {
   color: #ef4444;
 }
 
-/* ============================================================
-   ОСНОВНОЙ КОНТЕНТ
-   ============================================================ */
 .main-content {
   flex: 1;
   margin-left: 260px;

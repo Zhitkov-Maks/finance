@@ -1,12 +1,12 @@
 from datetime import datetime
 
-from django.utils import timezone
-from django.db import transaction
-
 from accounts.models import Account
 from app_user.models import CustomUser
-from debt.models import Debt
+from django.db import transaction
+from django.utils import timezone
 from transfer.models import Transfer
+
+from debt.models import Debt
 
 
 def create_debt_accounts(user: CustomUser) -> tuple:
@@ -82,12 +82,20 @@ def create_debt_or_lend_transfer(user: CustomUser, data: dict) -> tuple:
         timezone=timezone.get_current_timezone()
     )
 
-    transfer = Transfer.objects.create(
-        source_account=source_account,
-        destination_account=dest_account,
-        amount=data["amount"],
-        timestamp=aware_datetime
-    )
+    if data["type"] == "debt":
+        transfer = Transfer.objects.create(
+            source_account=dest_account,      # системный "debt"
+            destination_account=source_account,  # кредитка пользователя
+            amount=data["amount"],
+            timestamp=aware_datetime,
+        )
+    else:
+        transfer = Transfer.objects.create(
+            source_account=source_account,
+            destination_account=dest_account,
+            amount=data["amount"],
+            timestamp=aware_datetime,
+        )
     update_amount_accounts(source_account, dest_account, data)
     Debt.objects.create(
         transfer=transfer, borrower_description=data["description"]

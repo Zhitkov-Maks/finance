@@ -5,8 +5,6 @@ from django.db.models import Q, Sum
 
 ZERO = Decimal(0)
 
-# ---------- Счета ----------
-
 
 def _fetch_accounts_sync(user, account_id, include_inactive):
     from accounts.models import Account
@@ -17,9 +15,6 @@ def _fetch_accounts_sync(user, account_id, include_inactive):
     if not include_inactive:
         qs = qs.filter(is_active=True)
     return list(qs.order_by("name"))
-
-
-# ---------- Агрегаты "после date_to" ----------
 
 
 def _agg_transactions_after_sync(user, account_ids, after_dt):
@@ -60,13 +55,12 @@ def _agg_transfers_after_sync(user, account_ids, after_dt):
     for r in rows:
         total = r["total"] or ZERO
         if r["destination_account_id"] in ids:
-            incoming_map[r["destination_account_id"]] = total
+            key = r["destination_account_id"]
+            incoming_map[key] = incoming_map.get(key, ZERO) + total
         if r["source_account_id"] in ids:
-            outgoing_map[r["source_account_id"]] = total
+            key = r["source_account_id"]
+            outgoing_map[key] = outgoing_map.get(key, ZERO) + total
     return incoming_map, outgoing_map
-
-
-# ---------- Операции за период ----------
 
 
 def _fetch_transactions_in_period_sync(user, account_ids, dt_from, dt_to):
