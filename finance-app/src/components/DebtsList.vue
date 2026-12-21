@@ -246,9 +246,9 @@
         <i class="fas fa-hand-holding-usd"></i> <span class="tab-text">Мне должны</span>
       </button>
       <button
-        @click="currentType = 'borrow'"
+        @click="currentType = 'debt'"
         class="tab-btn"
-        :class="{ active: currentType === 'borrow' }"
+        :class="{ active: currentType === 'debt' }"
       >
         <i class="fas fa-hand-holding-heart"></i> <span class="tab-text">Я должен</span>
       </button>
@@ -392,7 +392,7 @@
               <label class="form-label required">Тип долга</label>
               <select v-model="formData.type" class="form-control" required>
                 <option value="lend">Мне должны (я одолжил кому-то)</option>
-                <option value="borrow">Я должен (взял в долг у кого-то)</option>
+                <option value="debt">Я должен (взял в долг у кого-то)</option>
               </select>
             </div>
             <div class="form-group">
@@ -566,14 +566,14 @@ export default {
         .reduce((s, d) => s + getDebtAmount(d), 0)
     )
     const totalBorrow = computed(() =>
-      debts.value.filter(d => !d.is_repaid && getDebtType(d) === 'borrow')
+      debts.value.filter(d => !d.is_repaid && getDebtType(d) === 'debt')
         .reduce((s, d) => s + getDebtAmount(d), 0)
     )
     const netDebt = computed(() => totalLend.value - totalBorrow.value)
 
     const getDebtAmount = (debt) => {
       if (!debt) return 0
-      const v = debt.transfer?.amount ?? debt.amount ?? 0
+      const v = debt.remaining_amount ?? debt.amount ?? 0
       const n = Number(v)
       return Number.isFinite(n) ? n : 0
     }
@@ -582,22 +582,14 @@ export default {
       return debt.transfer?.timestamp || debt.date || null
     }
     const getDebtType = (debt) => {
-      if (!debt) return 'lend'
-      if (debt.type) return debt.type
-      const dest = debt.transfer?.destination_account
-      if (dest?.name === 'debt') return 'borrow'
-      if (dest?.name === 'lend') return 'lend'
-      return 'lend'
+      return debt.debt_type
     }
     const getRealAccountName = (debt) => {
       if (!debt) return 'Не указан'
-      const source = debt.transfer?.source_account
-      if (source && source.name !== 'debt' && source.name !== 'lend') return source.name
-      const accountId = debt.account ?? debt.account_id
-      if (accountId != null && Array.isArray(accounts.value)) {
-        const acc = accounts.value.find(a => a && a.id === accountId)
-        if (acc?.name) return acc.name
-      }
+      const source = debt.transfer?.source_account.name
+      const destination = debt.transfer?.destination_account.name
+      if (source == "debt") return destination
+      if (destination == "lend") return source
       return 'Не указан'
     }
     const getDebtAmountClass = (debt) =>
@@ -1053,7 +1045,7 @@ export default {
       if (!formData.value.date) { alert('Укажите дату'); return }
 
       try {
-        const apiType = formData.value.type === 'lend' ? 'borrow' : 'debt'
+        const apiType = formData.value.type === 'debt' ? 'debt' : 'lend'
         await apiService.createDebt(
           formData.value.account_id, apiType, amount, description, formData.value.date
         )

@@ -1,16 +1,11 @@
-from drf_spectacular.utils import (
-    extend_schema_view,
-    extend_schema,
-    OpenApiParameter
-)
-
-from .serializers import (
-    SuccessSerializer,
-    DebtListSerializer,
-    DebtDetailSerializer
-)
+from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from transfer.serializers import IsNotAuthentication, NotFoundError
 
+from .serializers import (
+    DebtDetailSerializer,
+    DebtListSerializer,
+    SuccessResponseSerializer,
+)
 
 DebtListSchema = extend_schema_view(
     get=extend_schema(
@@ -52,7 +47,7 @@ DebtRepaySchema = extend_schema_view(
         description="Работа с погашением долгов. В полу type должно быть "
                     "указано либо debt либо lend.",
         responses={
-            201: SuccessSerializer,
+            201: SuccessResponseSerializer,
             401: IsNotAuthentication,
             404: NotFoundError,
         }
@@ -66,7 +61,7 @@ DebtCreateSchema = extend_schema_view(
         tags=["Debt"],
         description="Работа с добавлением долга.",
         responses={
-            201: SuccessSerializer,
+            201: SuccessResponseSerializer,
             401: IsNotAuthentication,
             404: NotFoundError,
         }
@@ -80,7 +75,7 @@ DebtCreateAccountsSchema = extend_schema_view(
         tags=["Debt"],
         description="Создание счетов: взять в долг, дать в долг.",
         responses={
-            201: SuccessSerializer,
+            201: SuccessResponseSerializer,
         }
     )
 )

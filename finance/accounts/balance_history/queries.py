@@ -47,7 +47,7 @@ def _agg_transfers_after_sync(user, account_ids, after_dt):
     ids = set(account_ids)
     rows = (
         Transfer.objects.filter(timestamp__gt=after_dt)
-        .filter(Q(source_account_id__in=ids) | Q(destination_account_id__in=ids))
+        .filter(Q(source_account__id__in=ids) | Q(destination_account__id__in=ids))
         .values("source_account_id", "destination_account_id")
         .annotate(total=Sum("amount"))
     )

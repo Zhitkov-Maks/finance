@@ -1,8 +1,10 @@
 from datetime import datetime
+from decimal import Decimal
 
 from accounts.models import Account
 from app_user.models import CustomUser
 from django.db import transaction
+from django.db.models import F
 from django.utils import timezone
 from transfer.models import Transfer
 
@@ -39,26 +41,6 @@ def create_debt_accounts(user: CustomUser) -> tuple:
         return debt_account, lend_account
 
 
-def update_amount_accounts(
-        source: Account, destination: Account, data: dict
-) -> None:
-    """
-    Обновляем и сохраняем данные счетов.
-
-    :param source: Счет с которого буде взятие или отдача долга.
-    :param destination: Счет на который будем переводить.
-    :param data: Словарь с данными.
-    """
-    if data.get("type") == "debt":
-        source.balance += data["amount"]
-        destination.balance -= data["amount"]
-
-    else:
-        source.balance -= data["amount"]
-        destination.balance += data["amount"]
-    source.save(), destination.save()
-
-
 def create_debt_or_lend_transfer(user: CustomUser, data: dict) -> tuple:
     """
     Создание нового перевода между счетами при работе с долгами.
@@ -67,78 +49,102 @@ def create_debt_or_lend_transfer(user: CustomUser, data: dict) -> tuple:
     :param data: Словарь с данными для перевода.
     """
     try:
-        source_account: Account = Account.objects.get(
+        used_account: Account = Account.objects.get(
             id=data["account_id"], user=user
         )
     except Account.DoesNotExist:
         return {"status": "error", "message": "Счет не найден"}, 404
 
-    account_name = "lend" if data["type"] == "borrow" else "debt"
-    dest_account: Account = Account.objects.get(user=user, name=account_name)
+    account_name = data["type"]
+    credit_account: Account = Account.objects.get(user=user, name=account_name)
 
     datetime_obj = datetime.combine(data["date"], datetime.min.time())
     aware_datetime = timezone.make_aware(
         datetime_obj,
         timezone=timezone.get_current_timezone()
     )
-
-    if data["type"] == "debt":
-        transfer = Transfer.objects.create(
-            source_account=dest_account,      # системный "debt"
-            destination_account=source_account,  # кредитка пользователя
-            amount=data["amount"],
-            timestamp=aware_datetime,
+    amount = data["amount"]
+    debt_type = Debt.CREDIT
+    with transaction.atomic():
+        if account_name == "debt":
+            transfer = Transfer.objects.create(
+                source_account=credit_account,
+                destination_account=used_account,
+                amount=amount,
+                timestamp=aware_datetime,
+            )
+        else:
+            debt_type = Debt.LEND
+            transfer = Transfer.objects.create(
+                source_account=used_account,
+                destination_account=credit_account,
+                amount=amount,
+                timestamp=aware_datetime,
+            )
+        Account.objects.filter(pk=transfer.source_account_id).update(
+            balance=F("balance") - amount
         )
-    else:
-        transfer = Transfer.objects.create(
-            source_account=source_account,
-            destination_account=dest_account,
-            amount=data["amount"],
-            timestamp=aware_datetime,
+        Account.objects.filter(pk=transfer.destination_account_id).update(
+            balance=F("balance") + amount
         )
-    update_amount_accounts(source_account, dest_account, data)
     Debt.objects.create(
-        transfer=transfer, borrower_description=data["description"]
+        transfer=transfer,
+        borrower_description=data["description"],
+        remaining_amount=amount,
+        debt_type=debt_type
     )
-
     return {"status": "success", "message": "Долг успешно создан"}, 201
 
 
 def repay_debt(user: CustomUser, data: dict) -> tuple:
-    """
-    Функция для работы с погашением долгов.
+    """Погашение долга (полное или частичное)."""
+    amount = Decimal(str(data["amount"]))
+    ZERO = Decimal("0")
+    if amount <= ZERO:
+        return {"status": "error", "message": "Сумма должна быть положительной"}, 400
 
-    :param user: Пользователь для работы.
-    :param data: Словарь с нужными данными.
-    """
     try:
-        debt: Debt = Debt.objects.get(id=data["debt_id"])
+        with transaction.atomic():
+            debt = (
+                Debt.objects
+                .select_for_update()
+                .select_related(
+                    "transfer__source_account",
+                    "transfer__destination_account",
+                )
+                .get(id=data["debt_id"])
+            )
     except Debt.DoesNotExist:
         return {"status": "error", "message": "Долг не найден"}, 404
 
-    if debt.transfer.destination_account.user != user:
+    debt_transfer: Transfer = debt.transfer
+    if debt_transfer.destination_account.user != user:
         return {"status": "error", "message": "Нет доступа к этому долгу"}, 403
 
-    debt_account: Account = debt.transfer.destination_account
-    user_account: Account = debt.transfer.source_account
+    amount = min(amount, debt.remaining_amount)
+    if amount <= ZERO:
+        return {"status": "error", "message": "Долг уже погашен"}, 400
 
-    Transfer.objects.create(
-        source_account=user_account,
-        destination_account=debt_account,
-        amount=-data["amount"],
-        timestamp=timezone.now()
-    )
+    source_account: Account = debt_transfer.destination_account  # счёт пользователя
+    dest_account: Account = debt_transfer.source_account         # счёт долга
 
-    update_amount_accounts(user_account, debt_account, {
-        "type": "debt" if data["type"] == "borrow" else "lend",
-        "amount": -data["amount"]
-    })
-
-    # Обновление суммы долга
-    debt.transfer.amount -= data["amount"]
-    debt.transfer.save()
-
-    if debt.transfer.amount == 0:
-        debt.delete()
+    with transaction.atomic():
+        Transfer.objects.create(
+            source_account=source_account,
+            destination_account=dest_account,
+            amount=amount,
+            timestamp=timezone.now(),
+        )
+        Account.objects.filter(pk=source_account.pk).update(
+            balance=F("balance") - amount
+        )
+        Account.objects.filter(pk=dest_account.pk).update(
+            balance=F("balance") + amount
+        )
+        if amount == debt.remaining_amount:
+            debt.delete()
+        else:
+            debt.remaining_amount = F("remaining_amount") - amount
+            debt.save(update_fields=["remaining_amount"])
 
     return {"status": "success", "message": "Долг успешно погашен"}, 201
